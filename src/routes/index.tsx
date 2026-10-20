@@ -56,10 +56,16 @@ function Index() {
             <img src={logo.url} alt="Logo du Groupe Scout ADEEL" className="h-12 w-12 rounded-full object-contain" />
             <span className="font-display text-lg font-bold text-primary">Groupe Scout ADEEL</span>
           </a>
-          <nav className="hidden gap-6 text-sm font-semibold sm:flex">
+          <nav className="hidden items-center gap-6 text-sm font-semibold sm:flex">
             <a href="#valeurs" className="hover:text-primary">Nos valeurs</a>
             <a href="#branches" className="hover:text-primary">Nos branches</a>
             <a href="#cisea" className="hover:text-primary">Soutenir le CISEA</a>
+            <Link
+              to={connecte ? "/tableau-de-bord" : "/auth"}
+              className="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition hover:opacity-90"
+            >
+              {connecte ? "Mon espace" : "Espace membres"}
+            </Link>
           </nav>
         </div>
       </header>

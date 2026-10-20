@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo-adeel.jpeg.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -36,6 +38,16 @@ const valeurs = [
 ];
 
 function Index() {
+  const [connecte, setConnecte] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setConnecte(!!data.session));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => setConnecte(!!session));
+    return () => subscription.unsubscribe();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <header className="border-b border-border bg-card/80 backdrop-blur">
@@ -44,10 +56,16 @@ function Index() {
             <img src={logo.url} alt="Logo du Groupe Scout ADEEL" className="h-12 w-12 rounded-full object-contain" />
             <span className="font-display text-lg font-bold text-primary">Groupe Scout ADEEL</span>
           </a>
-          <nav className="hidden gap-6 text-sm font-semibold sm:flex">
+          <nav className="hidden items-center gap-6 text-sm font-semibold sm:flex">
             <a href="#valeurs" className="hover:text-primary">Nos valeurs</a>
             <a href="#branches" className="hover:text-primary">Nos branches</a>
             <a href="#cisea" className="hover:text-primary">Soutenir le CISEA</a>
+            <Link
+              to={connecte ? "/tableau-de-bord" : "/auth"}
+              className="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition hover:opacity-90"
+            >
+              {connecte ? "Mon espace" : "Espace membres"}
+            </Link>
           </nav>
         </div>
       </header>

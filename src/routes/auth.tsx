@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
-    redirect: typeof search.redirect === "string" ? search.redirect : "/tableau-de-bord",
+    redirect: typeof search["redirect"] === "string" ? (search["redirect"] as string) : undefined,
   }),
   head: () => ({
     meta: [
@@ -41,7 +41,7 @@ function AuthPage() {
       toast.error("Connexion impossible : " + error.message);
       return;
     }
-    navigate({ to: redirectTo });
+    navigate({ to: redirectTo ?? "/tableau-de-bord" });
   }
 
   async function handleInscription(e: React.FormEvent) {

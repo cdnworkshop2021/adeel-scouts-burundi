@@ -38,6 +38,16 @@ const valeurs = [
 ];
 
 function Index() {
+  const [connecte, setConnecte] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setConnecte(!!data.session));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => setConnecte(!!session));
+    return () => subscription.unsubscribe();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <header className="border-b border-border bg-card/80 backdrop-blur">

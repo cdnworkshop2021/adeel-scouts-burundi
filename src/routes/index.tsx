@@ -113,7 +113,7 @@ function Index() {
               <p className="mt-2 opacity-90">Contribuez aux actions éducatives et solidaires.</p>
             </div>
             <a
-              href="https://wa.me/?text=Bonjour%2C%20je%20souhaite%20soutenir%20le%20CISEA%20par%20un%20don."
+              href="https://wa.me/25771920034?text=Bonjour%2C%20je%20souhaite%20soutenir%20le%20CISEA%20par%20un%20don."
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-lg bg-gold px-5 py-3 font-semibold text-foreground transition hover:opacity-90"

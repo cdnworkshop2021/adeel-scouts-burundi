@@ -14,8 +14,12 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Connexion — Groupe Scout ADEEL" },
-      { name: "description", content: "Espace membres du Groupe Scout ADEEL : connexion et création de compte." },
+      { name: "description", content: "Espace membres du Groupe Scout ADEEL : connexion sécurisée sur invitation." },
       { name: "robots", content: "noindex" },
+      { property: "og:title", content: "Connexion — Groupe Scout ADEEL" },
+      { property: "og:description", content: "Accès sécurisé aux comptes du Groupe Scout ADEEL." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -24,13 +28,18 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { redirect: redirectTo } = Route.useSearch();
-  const [mode, setMode] = useState<"connexion" | "inscription">("connexion");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [nom, setNom] = useState("");
-  const [prenom, setPrenom] = useState("");
   const [loading, setLoading] = useState(false);
-  const [confirmationEnvoyee, setConfirmationEnvoyee] = useState(false);
+
+  async function handleRecovery() {
+    if (!email) { toast.error("Indiquez votre adresse e-mail."); return; }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+    setLoading(false);
+    if (error) toast.error("Envoi impossible. Réessayez plus tard.");
+    else toast.success("Si ce compte existe, un lien vous sera envoyé par e-mail.");
+  }
 
   async function handleConnexion(e: React.FormEvent) {
     e.preventDefault();
@@ -41,26 +50,7 @@ function AuthPage() {
       toast.error("Connexion impossible : " + error.message);
       return;
     }
-    navigate({ to: redirectTo ?? "/tableau-de-bord" });
-  }
-
-  async function handleInscription(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { nom, prenom },
-        emailRedirectTo: window.location.origin,
-      },
-    });
-    setLoading(false);
-    if (error) {
-      toast.error("Inscription impossible : " + error.message);
-      return;
-    }
-    setConfirmationEnvoyee(true);
+    navigate({ to: redirectTo?.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/tableau-de-bord" });
   }
 
   return (
@@ -76,100 +66,19 @@ function AuthPage() {
 
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-sm">
-          {confirmationEnvoyee ? (
-            <div className="text-center">
-              <h1 className="font-display text-2xl font-bold text-primary">Vérifiez votre boîte mail</h1>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Un e-mail de confirmation vient d'être envoyé à <strong>{email}</strong>. Cliquez sur le lien qu'il
-                contient pour activer votre compte, puis connectez-vous.
-              </p>
-              <Button className="mt-6 w-full" onClick={() => setConfirmationEnvoyee(false)}>
-                Retour à la connexion
-              </Button>
+          <h1 className="font-display text-2xl font-bold text-primary">Connexion</h1>
+          <form className="mt-6 space-y-4" onSubmit={handleConnexion}>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Adresse e-mail</Label>
+              <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
             </div>
-          ) : (
-            <>
-              <h1 className="font-display text-2xl font-bold text-primary">
-                {mode === "connexion" ? "Espace membres" : "Créer un compte"}
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {mode === "connexion"
-                  ? "Connectez-vous pour accéder à votre espace."
-                  : "Réservé aux membres et responsables du groupe."}
-              </p>
-
-              <form
-                className="mt-6 space-y-4"
-                onSubmit={mode === "connexion" ? handleConnexion : handleInscription}
-              >
-                {mode === "inscription" && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="prenom">Prénom</Label>
-                      <Input
-                        id="prenom"
-                        value={prenom}
-                        onChange={(e) => setPrenom(e.target.value)}
-                        required
-                        autoComplete="given-name"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="nom">Nom</Label>
-                      <Input
-                        id="nom"
-                        value={nom}
-                        onChange={(e) => setNom(e.target.value)}
-                        required
-                        autoComplete="family-name"
-                      />
-                    </div>
-                  </div>
-                )}
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">Adresse e-mail</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    autoComplete="email"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="password">Mot de passe</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    autoComplete={mode === "connexion" ? "current-password" : "new-password"}
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading
-                    ? "Veuillez patienter…"
-                    : mode === "connexion"
-                      ? "Se connecter"
-                      : "S'inscrire"}
-                </Button>
-              </form>
-
-              <p className="mt-5 text-center text-sm text-muted-foreground">
-                {mode === "connexion" ? "Pas encore de compte ?" : "Déjà un compte ?"}{" "}
-                <button
-                  type="button"
-                  className="font-semibold text-secondary underline"
-                  onClick={() => setMode(mode === "connexion" ? "inscription" : "connexion")}
-                >
-                  {mode === "connexion" ? "Créer un compte" : "Se connecter"}
-                </button>
-              </p>
-            </>
-          )}
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Mot de passe</Label>
+              <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
+            </div>
+            <Button type="submit" className="w-full" disabled={loading}>{loading ? "Veuillez patienter…" : "Se connecter"}</Button>
+            <Button type="button" variant="link" className="w-full" disabled={loading} onClick={handleRecovery}>Mot de passe oublié ?</Button>
+          </form>
         </div>
       </main>
     </div>

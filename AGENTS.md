@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Account provisioning uses admin-only server functions, with `has_role` verified through the caller's authenticated client before loading the privileged client; public signup stays disabled to prevent self-provisioning.
+- Administration rights are keyed by immutable auth user UUID in `user_roles`, never by email or editable profile fields, so identity changes preserve access.
+- Invitation and recovery links return to the public password-setting page; only authenticated recovery/invitation sessions may update passwords through Auth.

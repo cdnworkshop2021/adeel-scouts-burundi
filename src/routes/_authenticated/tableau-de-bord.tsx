@@ -5,11 +5,17 @@ import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo-adeel.jpeg.asset.json";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AccountSettings } from '@/components/account-settings';
 
 export const Route = createFileRoute("/_authenticated/tableau-de-bord")({
   head: () => ({
     meta: [
       { title: "Tableau de bord — Groupe Scout ADEEL" },
+      { name: 'description', content: 'Votre espace privé au Groupe Scout ADEEL.' },
+      { property: 'og:title', content: 'Mon espace — Groupe Scout ADEEL' },
+      { property: 'og:description', content: 'Espace privé des responsables et membres ADEEL.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -95,6 +101,9 @@ function TableauDeBord() {
             ))
           )}
         </div>
+
+        {roles.includes('admin') && <Button className="mt-8" asChild><Link to="/administration">Gérer les comptes et les rôles</Link></Button>}
+        {email && <AccountSettings key={nomComplet + email} initialName={nomComplet} initialEmail={email} />}
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-6 shadow-sm">

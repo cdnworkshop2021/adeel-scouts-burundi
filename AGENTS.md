@@ -11,4 +11,4 @@
 
 - Account provisioning uses admin-only server functions, with `has_role` verified through the caller's authenticated client before loading the privileged client; public signup stays disabled to prevent self-provisioning.
 - Administration rights are keyed by immutable auth user UUID in `user_roles`, never by email or editable profile fields, so identity changes preserve access.
-- Invitation and recovery links return to the public password-setting page; only authenticated recovery/invitation sessions may update passwords through Auth.
+- Invitation and recovery links return to the public password-setting page; validate the resulting user session even if Auth already consumed the hash, and let Auth enforce recovery/password-change rules.

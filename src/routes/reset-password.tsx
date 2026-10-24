@@ -29,7 +29,9 @@ function PasswordPage() {
     (async () => {
       const { data } = await supabase.auth.getUser();
       if (!active) return;
-      if (data.user && (type === 'recovery' || type === 'invite')) { setReady(true); setMessage(''); }
+      // Auth may already have consumed and cleared the invitation/recovery hash.
+      // getUser validates the resulting session; Auth enforces password-change rules.
+      if (data.user && (type === 'recovery' || type === 'invite' || !type)) { setReady(true); setMessage(''); }
       else setMessage('Ce lien est invalide ou expiré. Demandez un nouveau lien depuis la connexion.');
     })();
     return () => { active = false; };

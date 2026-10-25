@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      articles: {
+        Row: {
+          contenu: string
+          created_at: string
+          id: string
+          image_url: string | null
+          publie_le: string
+          titre: string
+        }
+        Insert: {
+          contenu?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          publie_le?: string
+          titre: string
+        }
+        Update: {
+          contenu?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          publie_le?: string
+          titre?: string
+        }
+        Relationships: []
+      }
+      galerie: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          legende: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          legende?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          legende?: string
+        }
+        Relationships: []
+      }
+      historique: {
+        Row: {
+          annee: string
+          created_at: string
+          id: string
+          photo_url: string | null
+          texte: string
+          titre: string
+        }
+        Insert: {
+          annee: string
+          created_at?: string
+          id?: string
+          photo_url?: string | null
+          texte?: string
+          titre: string
+        }
+        Update: {
+          annee?: string
+          created_at?: string
+          id?: string
+          photo_url?: string | null
+          texte?: string
+          titre?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -38,6 +113,39 @@ export type Database = {
           prenom?: string
           telephone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      site_personnes: {
+        Row: {
+          biographie: string
+          categorie: string
+          created_at: string
+          fonction: string
+          id: string
+          nom: string
+          ordre: number
+          photo_url: string | null
+        }
+        Insert: {
+          biographie?: string
+          categorie: string
+          created_at?: string
+          fonction?: string
+          id?: string
+          nom: string
+          ordre?: number
+          photo_url?: string | null
+        }
+        Update: {
+          biographie?: string
+          categorie?: string
+          created_at?: string
+          fonction?: string
+          id?: string
+          nom?: string
+          ordre?: number
+          photo_url?: string | null
         }
         Relationships: []
       }

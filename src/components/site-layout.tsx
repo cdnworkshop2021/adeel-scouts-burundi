@@ -1,0 +1,51 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import logo from "@/assets/logo-adeel.jpeg.asset.json";
+
+const liens = [
+  { to: "/", label: "Accueil" },
+  { to: "/a-propos", label: "À propos" },
+  { to: "/historique", label: "Historique" },
+  { to: "/actualites", label: "Actualités & Galerie" },
+] as const;
+
+export function SiteLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+          <Link to="/" className="flex items-center gap-3">
+            <img src={logo.url} alt="Logo du Groupe Scout ADEEL" className="h-12 w-12 rounded-full object-contain" />
+            <span className="font-display text-lg font-bold text-primary">Groupe Scout ADEEL</span>
+          </Link>
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold">
+            {liens.map((l) => (
+              <Link key={l.to} to={l.to} activeOptions={{ exact: true }}
+                className="hover:text-primary" activeProps={{ className: "text-primary underline underline-offset-8 decoration-2 decoration-accent" }}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main className="flex-1">{children}</main>
+      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
+        © {new Date().getFullYear()} Groupe Scout ADEEL · Justice - Unité - Service ·{" "}
+        <a href="mailto:contact.adeelscouts@gmail.com" className="text-secondary underline">contact.adeelscouts@gmail.com</a>
+        {" · "}
+        <Link to="/auth" search={{ redirect: undefined }} className="opacity-70 hover:opacity-100">Espace Membres</Link>
+      </footer>
+    </div>
+  );
+}
+
+export function PageTitle({ titre, sousTitre }: { titre: string; sousTitre?: string }) {
+  return (
+    <section className="bg-primary text-primary-foreground">
+      <div className="mx-auto max-w-6xl px-5 py-14">
+        <h1 className="font-display text-4xl font-extrabold md:text-5xl">{titre}</h1>
+        {sousTitre && <p className="mt-3 max-w-2xl text-lg opacity-90">{sousTitre}</p>}
+      </div>
+    </section>
+  );
+}

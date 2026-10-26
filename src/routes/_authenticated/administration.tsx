@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { UNITS } from '@/lib/units';
+import { assignUnit } from '@/lib/units.functions';
 
 export const Route = createFileRoute('/_authenticated/administration')({
   head: () => ({ meta: [
@@ -31,6 +34,7 @@ function AdminPage() {
   const fetch = useServerFn(listAccounts);
   const invite = useServerFn(inviteAccount);
   const addRole = useServerFn(addAccountRole);
+  const setUnit = useServerFn(assignUnit);
   const client = useQueryClient();
   const accounts = useQuery({ queryKey: ['admin-accounts'], queryFn: () => fetch(), retry: false });
   const [email, setEmail] = useState('');
@@ -65,7 +69,7 @@ function AdminPage() {
         <section className="pt-8"><h2 className="mb-5 font-display text-xl font-bold">Comptes et accès</h2><div className="divide-y divide-border">
           {accounts.data?.map(account => <article key={account.id} className="grid gap-4 py-5 md:grid-cols-[1fr_1fr_260px]">
             <div><h3 className="font-semibold">{`${account.prenom} ${account.nom}`.trim() || 'Compte sans nom'}</h3><p className="break-all text-sm text-muted-foreground">{account.email}</p><p className="text-sm text-muted-foreground">{account.confirmed ? 'Compte actif' : 'Invitation en attente'}</p></div>
-            <p className="text-sm">{account.roles.map(r => ROLE_LABELS[r]).join(', ') || 'Aucun rôle'}</p>
+            <div><p className="text-sm">{account.roles.map(r => ROLE_LABELS[r]).join(', ') || 'Aucun rôle'}</p>{account.roles.includes('responsable_unite') && <fieldset className="mt-3 space-y-2"><legend className="mb-2 text-sm font-semibold">Unités autorisées</legend>{UNITS.map(u => <label key={u.code} className="flex items-center gap-2 text-sm"><Checkbox checked={account.units.includes(u.code)} disabled={busy} onCheckedChange={async checked => { setBusy(true); try { await setUnit({ data: { userId: account.id, unit: u.code, assigned: checked === true } }); await client.invalidateQueries({ queryKey: ['admin-accounts'] }); await client.invalidateQueries({ queryKey: ['unit-dashboard'] }); toast.success('Affectation enregistrée.'); } catch { toast.error('Affectation impossible.'); } finally { setBusy(false); } }} />{u.name}</label>)}</fieldset>}</div>
             <div className="flex flex-col gap-2"><RoleSelect value={selected[account.id] ?? 'responsable_unite'} onChange={v => setSelected(s => ({ ...s, [account.id]: v }))} /><Button variant="outline" disabled={busy} onClick={() => assign(account.id)}><ShieldCheck />Ajouter ce rôle</Button></div>
           </article>)}
         </div></section>

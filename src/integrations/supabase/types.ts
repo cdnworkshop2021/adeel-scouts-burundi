@@ -149,6 +149,95 @@ export type Database = {
         }
         Relationships: []
       }
+      unit_activities: {
+        Row: {
+          activity_on: string
+          created_at: string
+          id: string
+          lieu: string
+          titre: string
+          unit_code: string
+        }
+        Insert: {
+          activity_on: string
+          created_at?: string
+          id?: string
+          lieu?: string
+          titre: string
+          unit_code: string
+        }
+        Update: {
+          activity_on?: string
+          created_at?: string
+          id?: string
+          lieu?: string
+          titre?: string
+          unit_code?: string
+        }
+        Relationships: []
+      }
+      unit_assignments: {
+        Row: {
+          id: string
+          unit_code: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          unit_code: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          unit_code?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unit_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      unit_members: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          joined_on: string
+          nom: string
+          prenom: string
+          status: string
+          subgroup: string
+          unit_code: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          joined_on?: string
+          nom: string
+          prenom?: string
+          status?: string
+          subgroup?: string
+          unit_code: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          joined_on?: string
+          nom?: string
+          prenom?: string
+          status?: string
+          subgroup?: string
+          unit_code?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -175,6 +264,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_unit: {
+        Args: { _unit: string; _write?: boolean }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

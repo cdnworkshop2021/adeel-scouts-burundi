@@ -6,6 +6,8 @@ import logo from "@/assets/logo-adeel.jpeg.asset.json";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AccountSettings } from '@/components/account-settings';
+import { Suspense } from 'react';
+import { UnitDashboard } from '@/components/unit-dashboard';
 
 export const Route = createFileRoute("/_authenticated/tableau-de-bord")({
   head: () => ({
@@ -103,15 +105,10 @@ function TableauDeBord() {
         </div>
 
         {roles.includes('admin') && <Button className="mt-8" asChild><Link to="/administration">Gérer les comptes et les rôles</Link></Button>}
+        <Suspense fallback={<p className="mt-8">Chargement des unités…</p>}><UnitDashboard compact /></Suspense>
         {email && <AccountSettings key={nomComplet + email} initialName={nomComplet} initialEmail={email} />}
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="font-display text-lg font-bold text-primary">Membres</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Le registre des membres (Louveteaux, Éclaireurs, Grappe, Routiers) arrive à la prochaine étape.
-            </p>
-          </div>
           <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
             <h2 className="font-display text-lg font-bold text-primary">Trésorerie</h2>
             <p className="mt-2 text-sm text-muted-foreground">

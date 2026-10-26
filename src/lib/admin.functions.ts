@@ -9,11 +9,12 @@ export const listAccounts = createServerFn({ method: 'POST' })
     const check = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
     assertAdminAccess(check.data, check.error);
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const [{ data: profiles, error: profileError }, { data: roles, error: roleError }] = await Promise.all([
+    const [{ data: profiles, error: profileError }, { data: roles, error: roleError }, { data: assignments, error: assignmentError }] = await Promise.all([
       context.supabase.from('profiles').select('id, nom, prenom').order('created_at'),
       context.supabase.from('user_roles').select('user_id, role'),
+      context.supabase.from('unit_assignments').select('user_id, unit_code'),
     ]);
-    if (profileError || roleError) throw new Error('Impossible de charger les comptes.');
+    if (profileError || roleError || assignmentError) throw new Error('Impossible de charger les comptes.');
     const emails = new Map<string, { email: string; confirmed: boolean }>();
     for (let page = 1; ; page++) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 100 });
@@ -21,7 +22,7 @@ export const listAccounts = createServerFn({ method: 'POST' })
       for (const user of data.users) emails.set(user.id, { email: user.email ?? '', confirmed: !!user.email_confirmed_at });
       if (data.users.length < 100) break;
     }
-    return (profiles ?? []).map((profile) => ({ ...profile, ...emails.get(profile.id), roles: (roles ?? []).filter(r => r.user_id === profile.id).map(r => r.role) }));
+    return (profiles ?? []).map((profile) => ({ ...profile, ...emails.get(profile.id), roles: (roles ?? []).filter(r => r.user_id === profile.id).map(r => r.role), units: (assignments ?? []).filter(a => a.user_id === profile.id).map(a => a.unit_code) }));
   });
 
 export const inviteAccount = createServerFn({ method: 'POST' })

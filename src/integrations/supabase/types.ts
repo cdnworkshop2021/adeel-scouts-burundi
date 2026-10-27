@@ -155,6 +155,7 @@ export type Database = {
           created_at: string
           id: string
           lieu: string
+          status: string
           titre: string
           unit_code: string
         }
@@ -163,6 +164,7 @@ export type Database = {
           created_at?: string
           id?: string
           lieu?: string
+          status?: string
           titre: string
           unit_code: string
         }
@@ -171,6 +173,7 @@ export type Database = {
           created_at?: string
           id?: string
           lieu?: string
+          status?: string
           titre?: string
           unit_code?: string
         }

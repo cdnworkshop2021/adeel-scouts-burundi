@@ -11,3 +11,9 @@
 - [x] Afficher les effectifs et activités réels, globalement ou par unité autorisée.
 - [x] Ajouter la gestion du registre des membres et des activités de chaque unité.
 - [x] Vérifier les accès et le parcours de gestion connecté (9 tests, ajout puis relecture des données).
+
+# Filtres et rapports des unités
+- [ ] Filtrer les activités par période et statut, avec modification du statut.
+- [ ] Exporter les membres en CSV uniquement pour une unité gérable.
+- [ ] Générer les rapports PDF mensuels, semestriels et annuels, par unité ou consolidés selon les droits.
+- [ ] Tester les filtres, les limites d’accès et les téléchargements avec un compte connecté.

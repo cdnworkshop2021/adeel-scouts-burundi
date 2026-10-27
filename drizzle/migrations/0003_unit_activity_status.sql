@@ -1,0 +1,3 @@
+ALTER TABLE public.unit_activities ADD COLUMN status text NOT NULL DEFAULT 'planifiee' CHECK (status IN ('planifiee', 'realisee', 'annulee'));
+COMMENT ON COLUMN public.unit_activities.status IS 'Statut opérationnel explicite : planifiée, réalisée ou annulée. Une date passée ne prouve pas la réalisation.';
+CREATE INDEX unit_activities_unit_status_date ON public.unit_activities(unit_code, status, activity_on);

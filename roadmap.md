@@ -7,7 +7,7 @@
 - [ ] Activation par le lien reçu et confirmation d'un changement d'adresse : attend l'accès du groupe à sa boîte mail.
 
 # Tableaux de bord par unité — étape suivante
-- [ ] Ajouter les affectations sécurisées des responsables aux quatre unités.
-- [ ] Afficher les effectifs et activités réels, globalement ou par unité autorisée.
-- [ ] Ajouter la gestion du registre des membres et des activités de chaque unité.
-- [ ] Vérifier les accès et le parcours de gestion connecté.
+- [x] Ajouter les affectations sécurisées des responsables aux quatre unités.
+- [x] Afficher les effectifs et activités réels, globalement ou par unité autorisée.
+- [x] Ajouter la gestion du registre des membres et des activités de chaque unité.
+- [x] Vérifier les accès et le parcours de gestion connecté (9 tests, ajout puis relecture des données).

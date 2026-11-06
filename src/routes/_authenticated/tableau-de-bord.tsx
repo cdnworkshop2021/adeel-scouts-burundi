@@ -105,6 +105,7 @@ function TableauDeBord() {
         </div>
 
         {roles.includes('admin') && <Button className="mt-8" asChild><Link to="/administration">Gérer les comptes et les rôles</Link></Button>}
+        {(roles.includes('admin') || roles.includes('chef_groupe')) && <Button className="mt-8 ml-3" variant="outline" asChild><Link to="/contenus">Gérer les contenus du site</Link></Button>}
         <Suspense fallback={<p className="mt-8">Chargement des unités…</p>}><UnitDashboard compact /></Suspense>
         {email && <AccountSettings key={nomComplet + email} initialName={nomComplet} initialEmail={email} />}
 

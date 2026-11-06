@@ -1,5 +1,33 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/site-layout";
+import { dateFr, fetchArticles } from "@/lib/public-content";
+
+function DernieresActualites() {
+  const { data: articles = [] } = useQuery({ queryKey: ["public", "articles", "accueil"], queryFn: () => fetchArticles(3) });
+  if (articles.length === 0) return null;
+  return (
+    <section id="actualites" className="mx-auto max-w-6xl px-5 py-20">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 className="font-display text-3xl font-bold text-primary md:text-4xl">Dernières actualités</h2>
+        <Link to="/actualites" className="font-semibold text-secondary underline">Toutes les actualités</Link>
+      </div>
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
+        {articles.map((a) => (
+          <article key={a.id} className="flex flex-col overflow-hidden rounded-xl bg-card shadow-sm">
+            {a.image && <img src={a.image} alt={a.titre} className="aspect-video w-full object-cover" />}
+            <div className="flex flex-1 flex-col p-6">
+              <p className="text-sm font-semibold text-accent">{dateFr(a.publie_le)}</p>
+              <h3 className="mt-1 font-display text-xl font-bold">{a.titre}</h3>
+              <p className="mt-2 flex-1 whitespace-pre-line text-muted-foreground">{a.resume || a.contenu.slice(0, 180)}</p>
+              <Link to="/actualites" hash={a.id} className="mt-4 font-semibold text-secondary underline">Lire l'article complet</Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
 import logo from "@/assets/logo-adeel.jpeg.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -64,6 +92,8 @@ function Index() {
             </div>
           </div>
         </section>
+
+        <DernieresActualites />
 
         <section id="valeurs" className="mx-auto max-w-6xl px-5 py-20">
           <h2 className="font-display text-3xl font-bold text-primary md:text-4xl">Nos valeurs</h2>

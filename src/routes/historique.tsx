@@ -29,7 +29,7 @@ function Historique() {
   const { data = [] } = useQuery({
     queryKey: ["historique"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("historique").select("*").order("annee").order("created_at");
+      const { data, error } = await supabase.from("historique").select("*").eq("visible", true).is("deleted_at", null).order("annee").order("created_at");
       if (error) throw error;
       const urls = await resolveMedia(data.map((h) => h.photo_url));
       return data.map((h) => ({ ...h, photo: h.photo_url ? urls[h.photo_url] : undefined }));
@@ -37,7 +37,7 @@ function Historique() {
   });
 
   async function supprimer(id: string) {
-    const { error } = await supabase.from("historique").delete().eq("id", id);
+    const { error } = await supabase.from("historique").update({ deleted_at: new Date().toISOString() }).eq("id", id);
     if (error) toast.error("Suppression impossible."); else qc.invalidateQueries({ queryKey: ["historique"] });
   }
 

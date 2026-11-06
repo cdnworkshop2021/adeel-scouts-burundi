@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,19 +25,22 @@ export const Route = createFileRoute("/a-propos")({
 
 type Categorie = "fondateur" | "maitrise" | "comite";
 
-const blocs = [
-  { titre: "Qui sommes-nous", texte: "Le Groupe Scout ADEEL est un mouvement scout à caractère islamique au Burundi, qui accompagne les jeunes de 8 ans et plus." },
-  { titre: "Vision", texte: "Des jeunes responsables, solidaires et engagés pour leur communauté et leur pays." },
-  { titre: "Mission", texte: "Éduquer par le jeu, la vie en équipe et le service, en s'appuyant sur la foi et la méthode scoute." },
-  { titre: "Valeurs", texte: "Justice, Unité, Service." },
-  { titre: "Principes", texte: "Devoir envers Dieu, devoir envers autrui, devoir envers soi-même." },
-];
+function useTextes() {
+  return useQuery({
+    queryKey: ["public", "site_textes"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("site_textes").select("*").eq("visible", true).is("deleted_at", null).order("ordre").order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
 
 function usePersonnes() {
   return useQuery({
     queryKey: ["site_personnes"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_personnes").select("*").order("ordre").order("created_at");
+      const { data, error } = await supabase.from("site_personnes").select("*").eq("visible", true).is("deleted_at", null).order("ordre").order("created_at");
       if (error) throw error;
       const urls = await resolveMedia(data.map((p) => p.photo_url));
       return data.map((p) => ({ ...p, photo: p.photo_url ? urls[p.photo_url] : undefined }));
@@ -48,10 +51,11 @@ function usePersonnes() {
 function APropos() {
   const editor = useIsEditor();
   const { data = [] } = usePersonnes();
+  const { data: textes = [] } = useTextes();
   const qc = useQueryClient();
 
   async function supprimer(id: string) {
-    const { error } = await supabase.from("site_personnes").delete().eq("id", id);
+    const { error } = await supabase.from("site_personnes").update({ deleted_at: new Date().toISOString() }).eq("id", id);
     if (error) toast.error("Suppression impossible."); else qc.invalidateQueries({ queryKey: ["site_personnes"] });
   }
 
@@ -61,10 +65,12 @@ function APropos() {
     <SiteLayout>
       <PageTitle titre="À propos de nous" sousTitre="Justice - Unité - Service" />
       <section className="mx-auto grid max-w-6xl gap-5 px-5 py-14 md:grid-cols-2 lg:grid-cols-3">
-        {blocs.map((b) => (
-          <div key={b.titre} className="rounded-xl border-t-4 border-secondary bg-card p-6 shadow-sm">
+        {editor && <Link to="/contenus" className="text-sm font-semibold text-secondary underline md:col-span-2 lg:col-span-3">Gérer les textes officiels</Link>}
+        {textes.length === 0 && <p className="text-muted-foreground md:col-span-2 lg:col-span-3">Présentation bientôt disponible.</p>}
+        {textes.map((b) => (
+          <div key={b.id} className="rounded-xl border-t-4 border-secondary bg-card p-6 shadow-sm">
             <h2 className="font-display text-xl font-bold text-secondary">{b.titre}</h2>
-            <p className="mt-2 text-muted-foreground">{b.texte}</p>
+            <p className="mt-2 whitespace-pre-line text-muted-foreground">{b.contenu}</p>
           </div>
         ))}
       </section>

@@ -17,3 +17,7 @@
 - [ ] Exporter les membres en CSV uniquement pour une unité gérable.
 - [ ] Générer les rapports PDF mensuels, semestriels et annuels, par unité ou consolidés selon les droits.
 - [ ] Tester les filtres, les limites d’accès et les téléchargements avec un compte connecté.
+# Gestion séparée des contenus publics
+- [ ] Espaces séparés : Textes (Qui sommes-nous, Vision, Mission, Valeurs, Principes), Actualités, Galerie — sans texte pré-enregistré.
+- [ ] Ajouter, modifier, masquer/afficher, corbeille avec restauration et suppression définitive après 30 jours.
+- [ ] Dernières actualités sur l'accueil, texte intégral sur la page Actualités ; Galerie sur sa propre page.

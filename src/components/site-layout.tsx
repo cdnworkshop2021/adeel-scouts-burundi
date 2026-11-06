@@ -6,7 +6,8 @@ const liens = [
   { to: "/", label: "Accueil" },
   { to: "/a-propos", label: "À propos" },
   { to: "/historique", label: "Historique" },
-  { to: "/actualites", label: "Actualités & Galerie" },
+  { to: "/actualites", label: "Actualités" },
+  { to: "/galerie", label: "Galerie" },
 ] as const;
 
 export function SiteLayout({ children }: { children: ReactNode }) {

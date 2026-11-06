@@ -14,9 +14,11 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
+import { Route as AuthenticatedContenusRouteImport } from './routes/_authenticated/contenus'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 import { Route as AuthenticatedUnitesRouteImport } from './routes/_authenticated/unites'
 
@@ -44,6 +46,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GalerieRoute = GalerieRouteImport.update({
+  id: '/galerie',
+  path: '/galerie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoriqueRoute = HistoriqueRouteImport.update({
   id: '/historique',
   path: '/historique',
@@ -60,6 +67,11 @@ const AuthenticatedAdministrationRoute =
     path: '/administration',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedContenusRoute = AuthenticatedContenusRouteImport.update({
+  id: '/contenus',
+  path: '/contenus',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTableauDeBordRoute =
   AuthenticatedTableauDeBordRouteImport.update({
     id: '/tableau-de-bord',
@@ -77,9 +89,11 @@ export interface FileRoutesByFullPath {
   '/a-propos': typeof AProposRoute
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
+  '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
+  '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/unites': typeof AuthenticatedUnitesRoute
 }
@@ -88,9 +102,11 @@ export interface FileRoutesByTo {
   '/a-propos': typeof AProposRoute
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
+  '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
+  '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/unites': typeof AuthenticatedUnitesRoute
 }
@@ -101,9 +117,11 @@ export interface FileRoutesById {
   '/a-propos': typeof AProposRoute
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
+  '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
+  '/_authenticated/contenus': typeof AuthenticatedContenusRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/_authenticated/unites': typeof AuthenticatedUnitesRoute
 }
@@ -114,9 +132,11 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/actualites'
     | '/auth'
+    | '/galerie'
     | '/historique'
     | '/reset-password'
     | '/administration'
+    | '/contenus'
     | '/tableau-de-bord'
     | '/unites'
   fileRoutesByTo: FileRoutesByTo
@@ -125,9 +145,11 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/actualites'
     | '/auth'
+    | '/galerie'
     | '/historique'
     | '/reset-password'
     | '/administration'
+    | '/contenus'
     | '/tableau-de-bord'
     | '/unites'
   id:
@@ -137,9 +159,11 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/actualites'
     | '/auth'
+    | '/galerie'
     | '/historique'
     | '/reset-password'
     | '/_authenticated/administration'
+    | '/_authenticated/contenus'
     | '/_authenticated/tableau-de-bord'
     | '/_authenticated/unites'
   fileRoutesById: FileRoutesById
@@ -150,6 +174,7 @@ export interface RootRouteChildren {
   AProposRoute: typeof AProposRoute
   ActualitesRoute: typeof ActualitesRoute
   AuthRoute: typeof AuthRoute
+  GalerieRoute: typeof GalerieRoute
   HistoriqueRoute: typeof HistoriqueRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
@@ -191,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/galerie': {
+      id: '/galerie'
+      path: '/galerie'
+      fullPath: '/galerie'
+      preLoaderRoute: typeof GalerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/historique': {
       id: '/historique'
       path: '/historique'
@@ -212,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdministrationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/contenus': {
+      id: '/_authenticated/contenus'
+      path: '/contenus'
+      fullPath: '/contenus'
+      preLoaderRoute: typeof AuthenticatedContenusRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tableau-de-bord': {
       id: '/_authenticated/tableau-de-bord'
       path: '/tableau-de-bord'
@@ -231,12 +270,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
+  AuthenticatedContenusRoute: typeof AuthenticatedContenusRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
   AuthenticatedUnitesRoute: typeof AuthenticatedUnitesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
+  AuthenticatedContenusRoute: AuthenticatedContenusRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
   AuthenticatedUnitesRoute: AuthenticatedUnitesRoute,
 }
@@ -250,6 +291,7 @@ const rootRouteChildren: RootRouteChildren = {
   AProposRoute: AProposRoute,
   ActualitesRoute: ActualitesRoute,
   AuthRoute: AuthRoute,
+  GalerieRoute: GalerieRoute,
   HistoriqueRoute: HistoriqueRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }

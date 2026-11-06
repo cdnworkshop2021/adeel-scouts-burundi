@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
@@ -43,6 +44,11 @@ const ActualitesRoute = ActualitesRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalerieRoute = GalerieRouteImport.update({
+  id: '/galerie',
+  path: '/galerie',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoriqueRoute = HistoriqueRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/a-propos': typeof AProposRoute
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
+  '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/a-propos': typeof AProposRoute
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
+  '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/a-propos': typeof AProposRoute
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
+  '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/actualites'
     | '/auth'
+    | '/galerie'
     | '/historique'
     | '/reset-password'
     | '/administration'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/actualites'
     | '/auth'
+    | '/galerie'
     | '/historique'
     | '/reset-password'
     | '/administration'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/actualites'
     | '/auth'
+    | '/galerie'
     | '/historique'
     | '/reset-password'
     | '/_authenticated/administration'
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   AProposRoute: typeof AProposRoute
   ActualitesRoute: typeof ActualitesRoute
   AuthRoute: typeof AuthRoute
+  GalerieRoute: typeof GalerieRoute
   HistoriqueRoute: typeof HistoriqueRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/galerie': {
+      id: '/galerie'
+      path: '/galerie'
+      fullPath: '/galerie'
+      preLoaderRoute: typeof GalerieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/historique': {
@@ -271,6 +291,7 @@ const rootRouteChildren: RootRouteChildren = {
   AProposRoute: AProposRoute,
   ActualitesRoute: ActualitesRoute,
   AuthRoute: AuthRoute,
+  GalerieRoute: GalerieRoute,
   HistoriqueRoute: HistoriqueRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }

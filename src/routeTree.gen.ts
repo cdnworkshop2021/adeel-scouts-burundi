@@ -17,6 +17,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
+import { Route as AuthenticatedContenusRouteImport } from './routes/_authenticated/contenus'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 import { Route as AuthenticatedUnitesRouteImport } from './routes/_authenticated/unites'
 
@@ -60,6 +61,11 @@ const AuthenticatedAdministrationRoute =
     path: '/administration',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedContenusRoute = AuthenticatedContenusRouteImport.update({
+  id: '/contenus',
+  path: '/contenus',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTableauDeBordRoute =
   AuthenticatedTableauDeBordRouteImport.update({
     id: '/tableau-de-bord',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
+  '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/unites': typeof AuthenticatedUnitesRoute
 }
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
+  '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/unites': typeof AuthenticatedUnitesRoute
 }
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
+  '/_authenticated/contenus': typeof AuthenticatedContenusRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/_authenticated/unites': typeof AuthenticatedUnitesRoute
 }
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/historique'
     | '/reset-password'
     | '/administration'
+    | '/contenus'
     | '/tableau-de-bord'
     | '/unites'
   fileRoutesByTo: FileRoutesByTo
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/historique'
     | '/reset-password'
     | '/administration'
+    | '/contenus'
     | '/tableau-de-bord'
     | '/unites'
   id:
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/historique'
     | '/reset-password'
     | '/_authenticated/administration'
+    | '/_authenticated/contenus'
     | '/_authenticated/tableau-de-bord'
     | '/_authenticated/unites'
   fileRoutesById: FileRoutesById
@@ -212,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdministrationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/contenus': {
+      id: '/_authenticated/contenus'
+      path: '/contenus'
+      fullPath: '/contenus'
+      preLoaderRoute: typeof AuthenticatedContenusRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tableau-de-bord': {
       id: '/_authenticated/tableau-de-bord'
       path: '/tableau-de-bord'
@@ -231,12 +250,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
+  AuthenticatedContenusRoute: typeof AuthenticatedContenusRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
   AuthenticatedUnitesRoute: typeof AuthenticatedUnitesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
+  AuthenticatedContenusRoute: AuthenticatedContenusRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
   AuthenticatedUnitesRoute: AuthenticatedUnitesRoute,
 }

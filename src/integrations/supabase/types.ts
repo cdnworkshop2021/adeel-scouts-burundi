@@ -18,47 +18,62 @@ export type Database = {
         Row: {
           contenu: string
           created_at: string
+          deleted_at: string | null
           id: string
           image_url: string | null
           publie_le: string
+          resume: string
           titre: string
+          visible: boolean
         }
         Insert: {
           contenu?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           image_url?: string | null
           publie_le?: string
+          resume?: string
           titre: string
+          visible?: boolean
         }
         Update: {
           contenu?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           image_url?: string | null
           publie_le?: string
+          resume?: string
           titre?: string
+          visible?: boolean
         }
         Relationships: []
       }
       galerie: {
         Row: {
           created_at: string
+          deleted_at: string | null
           id: string
           image_url: string
           legende: string
+          visible: boolean
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
           image_url: string
           legende?: string
+          visible?: boolean
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
           image_url?: string
           legende?: string
+          visible?: boolean
         }
         Relationships: []
       }
@@ -66,26 +81,32 @@ export type Database = {
         Row: {
           annee: string
           created_at: string
+          deleted_at: string | null
           id: string
           photo_url: string | null
           texte: string
           titre: string
+          visible: boolean
         }
         Insert: {
           annee: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           photo_url?: string | null
           texte?: string
           titre: string
+          visible?: boolean
         }
         Update: {
           annee?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           photo_url?: string | null
           texte?: string
           titre?: string
+          visible?: boolean
         }
         Relationships: []
       }
@@ -121,31 +142,67 @@ export type Database = {
           biographie: string
           categorie: string
           created_at: string
+          deleted_at: string | null
           fonction: string
           id: string
           nom: string
           ordre: number
           photo_url: string | null
+          visible: boolean
         }
         Insert: {
           biographie?: string
           categorie: string
           created_at?: string
+          deleted_at?: string | null
           fonction?: string
           id?: string
           nom: string
           ordre?: number
           photo_url?: string | null
+          visible?: boolean
         }
         Update: {
           biographie?: string
           categorie?: string
           created_at?: string
+          deleted_at?: string | null
           fonction?: string
           id?: string
           nom?: string
           ordre?: number
           photo_url?: string | null
+          visible?: boolean
+        }
+        Relationships: []
+      }
+      site_textes: {
+        Row: {
+          contenu: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          ordre: number
+          titre: string
+          visible: boolean
+        }
+        Insert: {
+          contenu?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          ordre?: number
+          titre: string
+          visible?: boolean
+        }
+        Update: {
+          contenu?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          ordre?: number
+          titre?: string
+          visible?: boolean
         }
         Relationships: []
       }
@@ -278,6 +335,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      purge_corbeille: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role:

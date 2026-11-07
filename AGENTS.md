@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Account provisioning uses admin-only server functions, with `has_role` verified through the caller's authenticated client before loading the privileged client; public signup stays disabled to prevent self-provisioning.
+- Account provisioning uses admin-only server functions that create confirmed accounts with a generated temporary password and `app_metadata.must_change_password` (server-only flag, enforced by the `_authenticated` guard and cleared only by `changeTemporaryPassword`), with `has_role` verified through the caller's authenticated client before loading the privileged client; public signup stays disabled to prevent self-provisioning.
 - Administration rights are keyed by immutable auth user UUID in `user_roles`, never by email or editable profile fields, so identity changes preserve access.
 - Invitation and recovery links return to the public password-setting page; validate the resulting user session even if Auth already consumed the hash, and let Auth enforce recovery/password-change rules.
 - Unit dashboards use authenticated server functions and RLS-backed unit assignments; branch configuration is separate from member data so responsible users cannot access unassigned units.

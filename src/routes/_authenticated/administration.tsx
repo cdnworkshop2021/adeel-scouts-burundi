@@ -3,8 +3,8 @@ import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { UserPlus, ShieldCheck } from 'lucide-react';
-import { listAccounts, inviteAccount, addAccountRole } from '@/lib/admin.functions';
+import { UserPlus, ShieldCheck, KeyRound, Copy } from 'lucide-react';
+import { listAccounts, createAccount, addAccountRole, resetAccountPassword } from '@/lib/admin.functions';
 import { ACCOUNT_ROLES, ROLE_LABELS, type AccountRole } from '@/lib/admin-access';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,7 +32,9 @@ function RoleSelect({ value, onChange }: { value: AccountRole; onChange: (v: Acc
 }
 function AdminPage() {
   const fetch = useServerFn(listAccounts);
-  const invite = useServerFn(inviteAccount);
+  const create = useServerFn(createAccount);
+  const reset = useServerFn(resetAccountPassword);
+  const [creds, setCreds] = useState<{ email: string; password: string } | null>(null);
   const addRole = useServerFn(addAccountRole);
   const setUnit = useServerFn(assignUnit);
   const client = useQueryClient();
@@ -44,8 +46,8 @@ function AdminPage() {
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
-    try { await invite({ data: { email, nom, role, origin: window.location.origin } }); toast.success('Invitation envoyée.'); setEmail(''); setNom(''); await client.invalidateQueries({ queryKey: ['admin-accounts'] }); }
-    catch (e) { toast.error(e instanceof Error ? e.message : 'Invitation impossible.'); }
+    try { setCreds(await create({ data: { email, nom, role } })); toast.success('Compte enregistré.'); setEmail(''); setNom(''); await client.invalidateQueries({ queryKey: ['admin-accounts'] }); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Création impossible.'); }
     finally { setBusy(false); }
   }
   async function assign(userId: string) {
@@ -58,19 +60,26 @@ function AdminPage() {
     <header className="border-b border-border"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4"><h1 className="font-display text-2xl font-bold text-primary">Administration ADEEL</h1><Button variant="outline" asChild><Link to="/tableau-de-bord">Mon espace</Link></Button></div></header>
     <div className="mx-auto max-w-6xl px-5 py-8">
       {accounts.isPending ? <p>Chargement…</p> : accounts.error ? <p role="alert">Accès indisponible ou réservé aux administrateurs.</p> : <>
-        <section className="border-b border-border pb-8"><h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold"><UserPlus className="h-5 w-5" />Inviter un responsable</h2>
+        <section className="border-b border-border pb-8"><h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold"><UserPlus className="h-5 w-5" />Enregistrer un responsable</h2>
           <form onSubmit={submit} className="grid items-end gap-4 md:grid-cols-4">
             <div className="space-y-2"><Label htmlFor="account-name">Nom</Label><Input id="account-name" required maxLength={100} value={nom} onChange={e => setNom(e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="account-email">Adresse e-mail</Label><Input id="account-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
             <div className="space-y-2"><Label>Rôle</Label><RoleSelect value={role} onChange={setRole} /></div>
-            <Button disabled={busy} type="submit"><UserPlus />Envoyer l’invitation</Button>
+            <Button disabled={busy} type="submit"><UserPlus />Enregistrer le compte</Button>
           </form>
         </section>
+        {creds && <div role="alert" className="mt-6 rounded-lg border border-primary bg-card p-5">
+          <h3 className="font-display text-lg font-bold text-primary">Identifiants à transmettre</h3>
+          <p className="mt-2 text-sm">E-mail : <strong className="break-all">{creds.email}</strong></p>
+          <p className="text-sm">Mot de passe provisoire : <strong className="font-mono">{creds.password}</strong></p>
+          <p className="mt-2 text-sm text-muted-foreground">Ce mot de passe ne sera plus affiché. La personne devra le changer dès sa première connexion.</p>
+          <div className="mt-3 flex gap-2"><Button size="sm" onClick={async () => { await navigator.clipboard.writeText(`Espace membres ADEEL\nE-mail : ${creds.email}\nMot de passe provisoire : ${creds.password}\nConnexion : ${window.location.origin}/auth`); toast.success('Identifiants copiés.'); }}><Copy />Copier</Button><Button size="sm" variant="outline" onClick={() => setCreds(null)}>Fermer</Button></div>
+        </div>}
         <section className="pt-8"><h2 className="mb-5 font-display text-xl font-bold">Comptes et accès</h2><div className="divide-y divide-border">
           {accounts.data?.map(account => <article key={account.id} className="grid gap-4 py-5 md:grid-cols-[1fr_1fr_260px]">
-            <div><h3 className="font-semibold">{`${account.prenom} ${account.nom}`.trim() || 'Compte sans nom'}</h3><p className="break-all text-sm text-muted-foreground">{account.email}</p><p className="text-sm text-muted-foreground">{account.confirmed ? 'Compte actif' : 'Invitation en attente'}</p></div>
+            <div><h3 className="font-semibold">{`${account.prenom} ${account.nom}`.trim() || 'Compte sans nom'}</h3><p className="break-all text-sm text-muted-foreground">{account.email}</p><p className="text-sm text-muted-foreground">{account.confirmed ? 'Compte actif' : 'En attente'}</p></div>
             <div><p className="text-sm">{account.roles.map(r => ROLE_LABELS[r]).join(', ') || 'Aucun rôle'}</p>{account.roles.includes('responsable_unite') && <fieldset className="mt-3 space-y-2"><legend className="mb-2 text-sm font-semibold">Unités autorisées</legend>{UNITS.map(u => <label key={u.code} className="flex items-center gap-2 text-sm"><Checkbox checked={account.units.includes(u.code)} disabled={busy} onCheckedChange={async checked => { setBusy(true); try { await setUnit({ data: { userId: account.id, unit: u.code, assigned: checked === true } }); await client.invalidateQueries({ queryKey: ['admin-accounts'] }); await client.invalidateQueries({ queryKey: ['unit-dashboard'] }); toast.success('Affectation enregistrée.'); } catch { toast.error('Affectation impossible.'); } finally { setBusy(false); } }} />{u.name}</label>)}</fieldset>}</div>
-            <div className="flex flex-col gap-2"><RoleSelect value={selected[account.id] ?? 'responsable_unite'} onChange={v => setSelected(s => ({ ...s, [account.id]: v }))} /><Button variant="outline" disabled={busy} onClick={() => assign(account.id)}><ShieldCheck />Ajouter ce rôle</Button></div>
+            <div className="flex flex-col gap-2"><RoleSelect value={selected[account.id] ?? 'responsable_unite'} onChange={v => setSelected(s => ({ ...s, [account.id]: v }))} /><Button variant="outline" disabled={busy} onClick={() => assign(account.id)}><ShieldCheck />Ajouter ce rôle</Button><Button variant="ghost" disabled={busy} onClick={async () => { if (!confirm('Générer un nouveau mot de passe provisoire pour ce compte ?')) return; setBusy(true); try { setCreds(await reset({ data: { userId: account.id } })); } catch (e) { toast.error(e instanceof Error ? e.message : 'Réinitialisation impossible.'); } finally { setBusy(false); } }}><KeyRound />Nouveau mot de passe</Button></div>
           </article>)}
         </div></section>
       </>}

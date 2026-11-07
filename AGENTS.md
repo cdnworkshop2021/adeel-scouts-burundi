@@ -13,3 +13,4 @@
 - Administration rights are keyed by immutable auth user UUID in `user_roles`, never by email or editable profile fields, so identity changes preserve access.
 - Invitation and recovery links return to the public password-setting page; validate the resulting user session even if Auth already consumed the hash, and let Auth enforce recovery/password-change rules.
 - Unit dashboards use authenticated server functions and RLS-backed unit assignments; branch configuration is separate from member data so responsible users cannot access unassigned units.
+- Public content tables use `visible` + `deleted_at` (soft delete); public reads filter both, editors manage everything from the private content page, and `purge_corbeille()` hard-deletes after 30 days — so nothing is lost by a single click.

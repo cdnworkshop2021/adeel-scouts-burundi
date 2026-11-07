@@ -3,8 +3,9 @@ import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { UserPlus, ShieldCheck, KeyRound, Copy } from 'lucide-react';
-import { listAccounts, createAccount, addAccountRole, resetAccountPassword } from '@/lib/admin.functions';
+import { UserPlus, ShieldCheck, KeyRound, Copy, Sparkles } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { listAccounts, createAccount, addAccountRole, resetAccountPassword, generateOnboardingSteps } from '@/lib/admin.functions';
 import { ACCOUNT_ROLES, ROLE_LABELS, type AccountRole } from '@/lib/admin-access';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,16 @@ function AdminPage() {
   const fetch = useServerFn(listAccounts);
   const create = useServerFn(createAccount);
   const reset = useServerFn(resetAccountPassword);
+  const onboard = useServerFn(generateOnboardingSteps);
+  const [fonction, setFonction] = useState('');
+  const [unite, setUnite] = useState('');
+  const [notes, setNotes] = useState('');
+  const [steps, setSteps] = useState<{ nom: string; list: string[]; loading: boolean; error?: string } | null>(null);
+  async function runOnboarding(p: { nom: string; role: AccountRole; fonction: string; unite: string; notes: string }) {
+    setSteps({ nom: p.nom, list: [], loading: true });
+    try { const r = await onboard({ data: { nom: p.nom, role: p.role, fonction: p.fonction || undefined, unite: p.unite || undefined, notes: p.notes || undefined } }); setSteps({ nom: p.nom, list: r.steps, loading: false, error: 'error' in r ? r.error : undefined }); }
+    catch { setSteps({ nom: p.nom, list: [], loading: false, error: 'Génération des étapes indisponible.' }); }
+  }
   const [creds, setCreds] = useState<{ email: string; password: string } | null>(null);
   const addRole = useServerFn(addAccountRole);
   const setUnit = useServerFn(assignUnit);
@@ -46,7 +57,7 @@ function AdminPage() {
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
-    try { setCreds(await create({ data: { email, nom, role } })); toast.success('Compte enregistré.'); setEmail(''); setNom(''); await client.invalidateQueries({ queryKey: ['admin-accounts'] }); }
+    try { setCreds(await create({ data: { email, nom, role } })); toast.success('Compte enregistré.'); void runOnboarding({ nom, role, fonction, unite, notes }); setEmail(''); setNom(''); setFonction(''); setUnite(''); setNotes(''); await client.invalidateQueries({ queryKey: ['admin-accounts'] }); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Création impossible.'); }
     finally { setBusy(false); }
   }
@@ -65,7 +76,11 @@ function AdminPage() {
             <div className="space-y-2"><Label htmlFor="account-name">Nom</Label><Input id="account-name" required maxLength={100} value={nom} onChange={e => setNom(e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="account-email">Adresse e-mail</Label><Input id="account-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
             <div className="space-y-2"><Label>Rôle</Label><RoleSelect value={role} onChange={setRole} /></div>
+            <div className="space-y-2"><Label htmlFor="account-fonction">Fonction (facultatif)</Label><Input id="account-fonction" maxLength={120} value={fonction} onChange={e => setFonction(e.target.value)} placeholder="ex. Chef de troupe adjoint" /></div>
+            <div className="space-y-2"><Label htmlFor="account-unite">Unité (facultatif)</Label><Input id="account-unite" maxLength={60} value={unite} onChange={e => setUnite(e.target.value)} placeholder="Meute, Troupe, Grappe, Route…" /></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="account-notes">Remarques (facultatif)</Label><Textarea id="account-notes" maxLength={500} rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Expérience, besoins de formation…" /></div>
             <Button disabled={busy} type="submit"><UserPlus />Enregistrer le compte</Button>
+            <Button type="button" variant="outline" disabled={busy || !nom.trim() || steps?.loading} onClick={() => runOnboarding({ nom, role, fonction, unite, notes })}><Sparkles />Aperçu des étapes d'accueil</Button>
           </form>
         </section>
         {creds && <div role="alert" className="mt-6 rounded-lg border border-primary bg-card p-5">
@@ -74,6 +89,14 @@ function AdminPage() {
           <p className="text-sm">Mot de passe provisoire : <strong className="font-mono">{creds.password}</strong></p>
           <p className="mt-2 text-sm text-muted-foreground">Ce mot de passe ne sera plus affiché. La personne devra le changer dès sa première connexion.</p>
           <div className="mt-3 flex gap-2"><Button size="sm" onClick={async () => { await navigator.clipboard.writeText(`Espace membres ADEEL\nE-mail : ${creds.email}\nMot de passe provisoire : ${creds.password}\nConnexion : ${window.location.origin}/auth`); toast.success('Identifiants copiés.'); }}><Copy />Copier</Button><Button size="sm" variant="outline" onClick={() => setCreds(null)}>Fermer</Button></div>
+        </div>}
+        {steps && <div className="mt-6 rounded-lg border border-border bg-card p-5" aria-live="polite">
+          <h3 className="flex items-center gap-2 font-display text-lg font-bold text-primary"><Sparkles className="h-5 w-5" />Étapes d'accueil pour {steps.nom}</h3>
+          {steps.loading ? <p className="mt-2 text-sm text-muted-foreground">Préparation des étapes personnalisées…</p> : steps.error ? <p role="alert" className="mt-2 text-sm text-destructive">{steps.error}</p> : <>
+            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm">{steps.list.map((s, i) => <li key={i}>{s}</li>)}</ol>
+            <div className="mt-3 flex gap-2"><Button size="sm" onClick={async () => { await navigator.clipboard.writeText(`Étapes d'accueil — ${steps.nom}\n` + steps.list.map((s, i) => `${i + 1}. ${s}`).join('\n')); toast.success('Étapes copiées.'); }}><Copy />Copier</Button><Button size="sm" variant="outline" onClick={() => setSteps(null)}>Fermer</Button></div>
+            <p className="mt-2 text-xs text-muted-foreground">Proposition générée par Lovable AI : relisez-la avant de l'envoyer.</p>
+          </>}
         </div>}
         <section className="pt-8"><h2 className="mb-5 font-display text-xl font-bold">Comptes et accès</h2><div className="divide-y divide-border">
           {accounts.data?.map(account => <article key={account.id} className="grid gap-4 py-5 md:grid-cols-[1fr_1fr_260px]">

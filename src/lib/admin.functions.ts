@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { ACCOUNT_ROLES, assertAdminAccess } from './admin-access';
+import { ACCOUNT_ROLES, ROLE_LABELS, assertAdminAccess } from './admin-access';
 
 export const listAccounts = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -85,4 +85,18 @@ export const addAccountRole = createServerFn({ method: 'POST' })
     const { error } = await supabaseAdmin.from('user_roles').upsert({ user_id: data.userId, role: data.role }, { onConflict: 'user_id,role' });
     if (error) throw new Error('Impossible d’attribuer ce rôle.');
     return { success: true };
+  });
+export const generateOnboardingSteps = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ nom: z.string().trim().min(1).max(100), role: z.enum(ACCOUNT_ROLES), fonction: z.string().trim().max(120).optional(), unite: z.string().trim().max(60).optional(), notes: z.string().trim().max(500).optional() }))
+  .handler(async ({ data, context }) => {
+    const check = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    assertAdminAccess(check.data, check.error);
+    const { generateOnboarding } = await import('./onboarding.server');
+    try {
+      return { steps: await generateOnboarding({ nom: data.nom, roles: [ROLE_LABELS[data.role]], fonction: data.fonction, unite: data.unite, notes: data.notes }) };
+    } catch (e) {
+      console.error('onboarding', e);
+      return { steps: [] as string[], error: e instanceof Error && /Crédits|sollicité|configuré/.test(e.message) ? e.message : 'Génération des étapes indisponible pour le moment.' };
+    }
   });

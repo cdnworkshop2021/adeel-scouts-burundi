@@ -11,6 +11,9 @@ export const Route = createFileRoute("/_authenticated")({
         search: { redirect: location.href },
       });
     }
+    if (data.user.app_metadata?.["must_change_password"] === true) {
+      throw redirect({ to: "/changer-mot-de-passe" });
+    }
   },
   component: () => <Outlet />,
 });

@@ -57,8 +57,8 @@ export function ContentManager({ table }: { table: ContentTable }) {
       const { data, error } = await db(table).select("*").order(cfg.order, { ascending: table === "site_textes" });
       if (error) throw error;
       const rows = (data ?? []) as Row[];
-      const urls = await resolveMedia(rows.map((r) => r.image_url as string | null));
-      return rows.map((r) => ({ ...r, _img: r.image_url ? urls[r.image_url as string] : undefined }));
+      const urls = await resolveMedia(rows.map((r) => r["image_url"] as string | null));
+      return rows.map((r): Row => ({ ...r, _img: r["image_url"] ? urls[r["image_url"] as string] : undefined }));
     },
   });
   const refresh = () => { qc.invalidateQueries({ queryKey: key }); qc.invalidateQueries({ queryKey: ["public", table] }); };
@@ -135,7 +135,7 @@ function Formulaire({ table, row, onDone, onCancel }: { table: ContentTable; row
     setBusy(true);
     try {
       const base: Record<string, unknown> = { ...vals };
-      if ("ordre" in base) base.ordre = Number(base.ordre) || 0;
+      if ("ordre" in base) base["ordre"] = Number(base["ordre"]) || 0;
       if (row) {
         if (imgField && files[0]) base[imgField.key] = await uploadMedia(files[0], table);
         const { error } = await db(table).update(base).eq("id", row.id);

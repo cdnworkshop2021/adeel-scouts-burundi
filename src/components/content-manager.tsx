@@ -89,7 +89,7 @@ export function ContentManager({ table }: { table: ContentTable }) {
       <ul className="space-y-3">
         {liste.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card p-4">
-            {typeof r._img === "string" && <img src={r._img} alt="" className="h-16 w-16 rounded object-cover" />}
+            {typeof r["_img"] === "string" && <img src={r["_img"]} alt="" className="h-16 w-16 rounded object-cover" />}
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{String(r[cfg.titleKey] || "(sans légende)")}</p>
               <div className="mt-1 flex gap-2">

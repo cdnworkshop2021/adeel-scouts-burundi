@@ -43,6 +43,13 @@
       "when": 1794148108050,
       "tag": "0005_tresorerie_depenses",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794150526937,
+      "tag": "0006_tresorerie_sans_responsable_unite",
+      "breakpoints": true
     }
   ]
 }

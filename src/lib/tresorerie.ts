@@ -3,7 +3,7 @@ export const LECTURE_ROLES = ['admin', 'chef_groupe', 'maitre', 'cde', 'tresorie
 export const STATUTS: Record<string, string> = { en_attente: 'En attente', validee: 'Validée', rejetee: 'Rejetée' };
 
 export function peutSaisir(roles: string[]) {
-  return roles.some(r => [...LECTURE_ROLES, 'responsable_unite'].includes(r));
+  return roles.some(r => [...LECTURE_ROLES].includes(r));
 }
 /** D9 : seul le Trésorier ou un membre du CDE valide, et jamais l'auteur de la dépense. */
 export function peutValider(roles: string[], userId: string, auteurId: string) {

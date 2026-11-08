@@ -21,6 +21,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedContenusRouteImport } from './routes/_authenticated/contenus'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
+import { Route as AuthenticatedTresorerieRouteImport } from './routes/_authenticated/tresorerie'
 import { Route as AuthenticatedUnitesRouteImport } from './routes/_authenticated/unites'
 
 const IndexRoute = IndexRouteImport.update({
@@ -84,6 +85,11 @@ const AuthenticatedTableauDeBordRoute =
     path: '/tableau-de-bord',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTresorerieRoute = AuthenticatedTresorerieRouteImport.update({
+  id: '/tresorerie',
+  path: '/tresorerie',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedUnitesRoute = AuthenticatedUnitesRouteImport.update({
   id: '/unites',
   path: '/unites',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
+  '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
 }
 export interface FileRoutesByTo {
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
+  '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
 }
 export interface FileRoutesById {
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/contenus': typeof AuthenticatedContenusRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
+  '/_authenticated/tresorerie': typeof AuthenticatedTresorerieRoute
   '/_authenticated/unites': typeof AuthenticatedUnitesRoute
 }
 export interface FileRouteTypes {
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/administration'
     | '/contenus'
     | '/tableau-de-bord'
+    | '/tresorerie'
     | '/unites'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -162,6 +172,7 @@ export interface FileRouteTypes {
     | '/administration'
     | '/contenus'
     | '/tableau-de-bord'
+    | '/tresorerie'
     | '/unites'
   id:
     | '__root__'
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/_authenticated/administration'
     | '/_authenticated/contenus'
     | '/_authenticated/tableau-de-bord'
+    | '/_authenticated/tresorerie'
     | '/_authenticated/unites'
   fileRoutesById: FileRoutesById
 }
@@ -278,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTableauDeBordRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tresorerie': {
+      id: '/_authenticated/tresorerie'
+      path: '/tresorerie'
+      fullPath: '/tresorerie'
+      preLoaderRoute: typeof AuthenticatedTresorerieRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/unites': {
       id: '/_authenticated/unites'
       path: '/unites'
@@ -292,6 +311,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
   AuthenticatedContenusRoute: typeof AuthenticatedContenusRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
+  AuthenticatedTresorerieRoute: typeof AuthenticatedTresorerieRoute
   AuthenticatedUnitesRoute: typeof AuthenticatedUnitesRoute
 }
 
@@ -299,6 +319,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
   AuthenticatedContenusRoute: AuthenticatedContenusRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
+  AuthenticatedTresorerieRoute: AuthenticatedTresorerieRoute,
   AuthenticatedUnitesRoute: AuthenticatedUnitesRoute,
 }
 

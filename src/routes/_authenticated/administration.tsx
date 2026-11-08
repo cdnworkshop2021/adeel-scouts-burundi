@@ -39,7 +39,7 @@ function AdminPage() {
   const [fonction, setFonction] = useState('');
   const [unite, setUnite] = useState('');
   const [notes, setNotes] = useState('');
-  const [steps, setSteps] = useState<{ nom: string; list: string[]; loading: boolean; error?: string } | null>(null);
+  const [steps, setSteps] = useState<{ nom: string; list: string[]; loading: boolean; error?: string | undefined } | null>(null);
   async function runOnboarding(p: { nom: string; role: AccountRole; fonction: string; unite: string; notes: string }) {
     setSteps({ nom: p.nom, list: [], loading: true });
     try { const r = await onboard({ data: { nom: p.nom, role: p.role, fonction: p.fonction || undefined, unite: p.unite || undefined, notes: p.notes || undefined } }); setSteps({ nom: p.nom, list: r.steps, loading: false, error: 'error' in r ? r.error : undefined }); }

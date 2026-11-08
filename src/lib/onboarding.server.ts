@@ -1,7 +1,7 @@
 import { createOpenAI } from '@ai-sdk/openai';
 import { streamText } from 'ai';
 
-export type OnboardingProfile = { nom: string; roles: string[]; fonction?: string; unite?: string; notes?: string };
+export type OnboardingProfile = { nom: string; roles: string[]; fonction?: string | undefined; unite?: string | undefined; notes?: string | undefined };
 
 /** Génère une liste personnalisée d'étapes d'accueil. Le résultat est consommé côté serveur. */
 export async function generateOnboarding(profile: OnboardingProfile): Promise<string[]> {

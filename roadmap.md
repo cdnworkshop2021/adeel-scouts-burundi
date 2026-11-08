@@ -21,3 +21,6 @@
 - [x] Espaces séparés : Textes (Qui sommes-nous, Vision, Mission, Valeurs, Principes), Actualités, Galerie — sans texte pré-enregistré.
 - [x] Ajouter, modifier, masquer/afficher, corbeille avec restauration et suppression définitive après 30 jours.
 - [x] Dernières actualités sur l'accueil, texte intégral sur la page Actualités ; Galerie sur sa propre page.
+# Trésorerie (D9)
+- [x] Dépenses en BIF avec double validation Trésorier/CDE, auteur jamais validateur (règle en base).
+- [ ] Téléversement des pièces justificatives (référence texte en attendant).

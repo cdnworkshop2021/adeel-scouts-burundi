@@ -50,6 +50,54 @@ export type Database = {
         }
         Relationships: []
       }
+      depenses: {
+        Row: {
+          commentaire_validation: string
+          cree_le: string
+          cree_par: string
+          depense_le: string
+          description: string
+          id: string
+          justificatif: string
+          montant_bif: number
+          motif: string
+          statut: string
+          unit_code: string | null
+          valide_le: string | null
+          valide_par: string | null
+        }
+        Insert: {
+          commentaire_validation?: string
+          cree_le?: string
+          cree_par?: string
+          depense_le?: string
+          description?: string
+          id?: string
+          justificatif?: string
+          montant_bif: number
+          motif: string
+          statut?: string
+          unit_code?: string | null
+          valide_le?: string | null
+          valide_par?: string | null
+        }
+        Update: {
+          commentaire_validation?: string
+          cree_le?: string
+          cree_par?: string
+          depense_le?: string
+          description?: string
+          id?: string
+          justificatif?: string
+          montant_bif?: number
+          motif?: string
+          statut?: string
+          unit_code?: string | null
+          valide_le?: string | null
+          valide_par?: string | null
+        }
+        Relationships: []
+      }
       galerie: {
         Row: {
           created_at: string
@@ -328,6 +376,9 @@ export type Database = {
         Args: { _unit: string; _write?: boolean }
         Returns: boolean
       }
+      can_read_finances: { Args: never; Returns: boolean }
+      can_submit_depense: { Args: never; Returns: boolean }
+      can_validate_depense: { Args: never; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

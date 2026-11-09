@@ -254,6 +254,152 @@ export type Database = {
         }
         Relationships: []
       }
+      ssi_campagnes: {
+        Row: {
+          created_by: string
+          evenement: string
+          externe: boolean
+          fermeture: string
+          id: string
+          ouverture: string
+          source_ramadan: string | null
+          titre: string
+        }
+        Insert: {
+          created_by?: string
+          evenement: string
+          externe?: boolean
+          fermeture: string
+          id?: string
+          ouverture: string
+          source_ramadan?: string | null
+          titre: string
+        }
+        Update: {
+          created_by?: string
+          evenement?: string
+          externe?: boolean
+          fermeture?: string
+          id?: string
+          ouverture?: string
+          source_ramadan?: string | null
+          titre?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ssi_campagnes_source_ramadan_fkey"
+            columns: ["source_ramadan"]
+            isOneToOne: false
+            referencedRelation: "ssi_campagnes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ssi_dossiers: {
+        Row: {
+          avis: string
+          campagne_id: string
+          contact: string
+          created_at: string
+          created_by: string
+          id: string
+          matricule: string | null
+          motif: string
+          nom: string
+          pieces: string[]
+          source_dossier: string | null
+          statut: string
+        }
+        Insert: {
+          avis?: string
+          campagne_id: string
+          contact: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          matricule?: string | null
+          motif: string
+          nom: string
+          pieces: string[]
+          source_dossier?: string | null
+          statut?: string
+        }
+        Update: {
+          avis?: string
+          campagne_id?: string
+          contact?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          matricule?: string | null
+          motif?: string
+          nom?: string
+          pieces?: string[]
+          source_dossier?: string | null
+          statut?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ssi_dossiers_campagne_id_fkey"
+            columns: ["campagne_id"]
+            isOneToOne: false
+            referencedRelation: "ssi_campagnes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ssi_dossiers_source_dossier_fkey"
+            columns: ["source_dossier"]
+            isOneToOne: false
+            referencedRelation: "ssi_dossiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ssi_habilitations: {
+        Row: {
+          attribue_par: string
+          fonction: string
+          user_id: string
+        }
+        Insert: {
+          attribue_par?: string
+          fonction: string
+          user_id: string
+        }
+        Update: {
+          attribue_par?: string
+          fonction?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ssi_textes: {
+        Row: {
+          contenu: string
+          deleted_at: string | null
+          id: string
+          ordre: number
+          titre: string
+          visible: boolean
+        }
+        Insert: {
+          contenu: string
+          deleted_at?: string | null
+          id?: string
+          ordre?: number
+          titre: string
+          visible?: boolean
+        }
+        Update: {
+          contenu?: string
+          deleted_at?: string | null
+          id?: string
+          ordre?: number
+          titre?: string
+          visible?: boolean
+        }
+        Relationships: []
+      }
       unit_activities: {
         Row: {
           activity_on: string
@@ -372,6 +518,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_ssi: { Args: never; Returns: boolean }
       can_access_unit: {
         Args: { _unit: string; _write?: boolean }
         Returns: boolean

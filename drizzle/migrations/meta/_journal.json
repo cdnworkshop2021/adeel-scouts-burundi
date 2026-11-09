@@ -50,6 +50,13 @@
       "when": 1794150526937,
       "tag": "0006_tresorerie_sans_responsable_unite",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794214308153,
+      "tag": "0007_ssi_registre_confidentiel",
+      "breakpoints": true
     }
   ]
 }

@@ -18,6 +18,7 @@ import { Route as ChangerMotDePasseRouteImport } from './routes/changer-mot-de-p
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SocialRouteImport } from './routes/social'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedContenusRouteImport } from './routes/_authenticated/contenus'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
@@ -68,6 +69,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SocialRoute = SocialRouteImport.update({
+  id: '/social',
+  path: '/social',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdministrationRoute =
   AuthenticatedAdministrationRouteImport.update({
     id: '/administration',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/social': typeof SocialRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/contenus': typeof AuthenticatedContenusRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/galerie'
     | '/historique'
     | '/reset-password'
+    | '/social'
     | '/administration'
     | '/contenus'
     | '/tableau-de-bord'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/galerie'
     | '/historique'
     | '/reset-password'
+    | '/social'
     | '/administration'
     | '/contenus'
     | '/tableau-de-bord'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/galerie'
     | '/historique'
     | '/reset-password'
+    | '/social'
     | '/_authenticated/administration'
     | '/_authenticated/contenus'
     | '/_authenticated/tableau-de-bord'
@@ -202,6 +214,7 @@ export interface RootRouteChildren {
   GalerieRoute: typeof GalerieRoute
   HistoriqueRoute: typeof HistoriqueRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SocialRoute: typeof SocialRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/social': {
+      id: '/social'
+      path: '/social'
+      fullPath: '/social'
+      preLoaderRoute: typeof SocialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/administration': {
@@ -336,6 +356,7 @@ const rootRouteChildren: RootRouteChildren = {
   GalerieRoute: GalerieRoute,
   HistoriqueRoute: HistoriqueRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SocialRoute: SocialRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

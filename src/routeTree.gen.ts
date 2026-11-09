@@ -18,8 +18,10 @@ import { Route as ChangerMotDePasseRouteImport } from './routes/changer-mot-de-p
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SocialRouteImport } from './routes/social'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedContenusRouteImport } from './routes/_authenticated/contenus'
+import { Route as AuthenticatedSsiRouteImport } from './routes/_authenticated/ssi'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 import { Route as AuthenticatedTresorerieRouteImport } from './routes/_authenticated/tresorerie'
 import { Route as AuthenticatedUnitesRouteImport } from './routes/_authenticated/unites'
@@ -68,6 +70,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SocialRoute = SocialRouteImport.update({
+  id: '/social',
+  path: '/social',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdministrationRoute =
   AuthenticatedAdministrationRouteImport.update({
     id: '/administration',
@@ -77,6 +84,11 @@ const AuthenticatedAdministrationRoute =
 const AuthenticatedContenusRoute = AuthenticatedContenusRouteImport.update({
   id: '/contenus',
   path: '/contenus',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSsiRoute = AuthenticatedSsiRouteImport.update({
+  id: '/ssi',
+  path: '/ssi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTableauDeBordRoute =
@@ -105,8 +117,10 @@ export interface FileRoutesByFullPath {
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
+  '/ssi': typeof AuthenticatedSsiRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
@@ -120,8 +134,10 @@ export interface FileRoutesByTo {
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
+  '/ssi': typeof AuthenticatedSsiRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
@@ -137,8 +153,10 @@ export interface FileRoutesById {
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/social': typeof SocialRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/contenus': typeof AuthenticatedContenusRoute
+  '/_authenticated/ssi': typeof AuthenticatedSsiRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/_authenticated/tresorerie': typeof AuthenticatedTresorerieRoute
   '/_authenticated/unites': typeof AuthenticatedUnitesRoute
@@ -154,8 +172,10 @@ export interface FileRouteTypes {
     | '/galerie'
     | '/historique'
     | '/reset-password'
+    | '/social'
     | '/administration'
     | '/contenus'
+    | '/ssi'
     | '/tableau-de-bord'
     | '/tresorerie'
     | '/unites'
@@ -169,8 +189,10 @@ export interface FileRouteTypes {
     | '/galerie'
     | '/historique'
     | '/reset-password'
+    | '/social'
     | '/administration'
     | '/contenus'
+    | '/ssi'
     | '/tableau-de-bord'
     | '/tresorerie'
     | '/unites'
@@ -185,8 +207,10 @@ export interface FileRouteTypes {
     | '/galerie'
     | '/historique'
     | '/reset-password'
+    | '/social'
     | '/_authenticated/administration'
     | '/_authenticated/contenus'
+    | '/_authenticated/ssi'
     | '/_authenticated/tableau-de-bord'
     | '/_authenticated/tresorerie'
     | '/_authenticated/unites'
@@ -202,6 +226,7 @@ export interface RootRouteChildren {
   GalerieRoute: typeof GalerieRoute
   HistoriqueRoute: typeof HistoriqueRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SocialRoute: typeof SocialRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -269,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/social': {
+      id: '/social'
+      path: '/social'
+      fullPath: '/social'
+      preLoaderRoute: typeof SocialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/administration': {
       id: '/_authenticated/administration'
       path: '/administration'
@@ -281,6 +313,13 @@ declare module '@tanstack/react-router' {
       path: '/contenus'
       fullPath: '/contenus'
       preLoaderRoute: typeof AuthenticatedContenusRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ssi': {
+      id: '/_authenticated/ssi'
+      path: '/ssi'
+      fullPath: '/ssi'
+      preLoaderRoute: typeof AuthenticatedSsiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tableau-de-bord': {
@@ -310,6 +349,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
   AuthenticatedContenusRoute: typeof AuthenticatedContenusRoute
+  AuthenticatedSsiRoute: typeof AuthenticatedSsiRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
   AuthenticatedTresorerieRoute: typeof AuthenticatedTresorerieRoute
   AuthenticatedUnitesRoute: typeof AuthenticatedUnitesRoute
@@ -318,6 +358,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
   AuthenticatedContenusRoute: AuthenticatedContenusRoute,
+  AuthenticatedSsiRoute: AuthenticatedSsiRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
   AuthenticatedTresorerieRoute: AuthenticatedTresorerieRoute,
   AuthenticatedUnitesRoute: AuthenticatedUnitesRoute,
@@ -336,6 +377,7 @@ const rootRouteChildren: RootRouteChildren = {
   GalerieRoute: GalerieRoute,
   HistoriqueRoute: HistoriqueRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SocialRoute: SocialRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

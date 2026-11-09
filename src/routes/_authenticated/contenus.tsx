@@ -19,12 +19,13 @@ const ONGLETS: { id: ContentTable; label: string; aide: string }[] = [
   { id: "site_textes", label: "Textes officiels", aide: "Qui sommes-nous, Vision, Mission, Valeurs, Principes… affichés sur la page À propos." },
   { id: "articles", label: "Actualités", aide: "Les actualités visibles apparaissent d'abord sur l'accueil, puis en entier sur la page Actualités." },
   { id: "galerie", label: "Galerie", aide: "Les photos visibles apparaissent sur la page Galerie." },
+  { id: "ssi_textes", label: "Social ADEEL", aide: "Présentation publique des actions sociales, sans informations personnelles ni finances internes." },
 ];
 
 function Contenus() {
   const editor = useIsEditor();
   const [onglet, setOnglet] = useState<ContentTable>("site_textes");
-  const actif = ONGLETS.find((o) => o.id === onglet)!;
+  const actif = ONGLETS.find((o) => o.id === onglet);
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-4xl px-5 py-10">
@@ -34,7 +35,7 @@ function Contenus() {
           <div className="mt-6 flex flex-wrap gap-2">
             {ONGLETS.map((o) => <Button key={o.id} variant={o.id === onglet ? "default" : "outline"} onClick={() => setOnglet(o.id)}>{o.label}</Button>)}
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">{actif.aide}</p>
+          <p className="mt-4 text-sm text-muted-foreground">{actif?.aide}</p>
           <div className="mt-6"><ContentManager key={onglet} table={onglet} /></div>
         </>}
       </div>

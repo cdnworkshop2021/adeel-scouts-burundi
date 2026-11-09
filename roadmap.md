@@ -24,3 +24,10 @@
 # Trésorerie (D9)
 - [x] Dépenses en BIF avec double validation Trésorier/CDE, auteur jamais validateur (règle en base).
 - [ ] Téléversement des pièces justificatives (référence texte en attendant).
+
+# Social ADEEL et SSI — réalisation progressive
+- [ ] Page Social ADEEL avec textes saisis par l'administration.
+- [ ] Espace SSI confidentiel, habilitations spécifiques de la Maîtrise, campagnes et dossiers avec justificatifs.
+- [ ] Vérifier les accès, la limite de trois campagnes et la reconduction Ramadan / Aïd.
+- [ ] Connexion des scouts par matricule et dépôt personnel des demandes : étape suivante après le registre SSI.
+- [ ] Formulaires externes temporaires sécurisés : étape suivante après le registre SSI.

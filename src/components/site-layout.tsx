@@ -8,6 +8,7 @@ const liens = [
   { to: "/historique", label: "Historique" },
   { to: "/actualites", label: "Actualités" },
   { to: "/galerie", label: "Galerie" },
+  { to: "/social", label: "Social ADEEL" },
 ] as const;
 
 export function SiteLayout({ children }: { children: ReactNode }) {

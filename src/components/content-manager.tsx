@@ -10,11 +10,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { joursRestants } from "@/lib/corbeille";
 
-export type ContentTable = "site_textes" | "articles" | "galerie";
+export type ContentTable = "site_textes" | "articles" | "galerie" | "ssi_textes";
 type Field = { key: string; label: string; kind: "text" | "textarea" | "number" | "image"; required?: boolean };
 type Row = Record<string, unknown> & { id: string; visible: boolean; deleted_at: string | null };
 
 export const CONFIGS: Record<ContentTable, { label: string; fields: Field[]; order: string; titleKey: string }> = {
+  ssi_textes: {
+    label: "texte social", order: "ordre", titleKey: "titre",
+    fields: [
+      { key: "titre", label: "Titre", kind: "text", required: true },
+      { key: "contenu", label: "Texte", kind: "textarea", required: true },
+      { key: "ordre", label: "Ordre d'affichage", kind: "number" },
+    ],
+  },
   site_textes: {
     label: "texte", order: "ordre", titleKey: "titre",
     fields: [
@@ -54,7 +62,7 @@ export function ContentManager({ table }: { table: ContentTable }) {
     queryKey: key,
     queryFn: async () => {
       await supabase.rpc("purge_corbeille");
-      const { data, error } = await db(table).select("*").order(cfg.order, { ascending: table === "site_textes" });
+      const { data, error } = await db(table).select("*").order(cfg.order, { ascending: table === "site_textes" || table === "ssi_textes" });
       if (error) throw error;
       const rows = (data ?? []) as Row[];
       const urls = await resolveMedia(rows.map((r) => r["image_url"] as string | null));

@@ -21,6 +21,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SocialRouteImport } from './routes/social'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedContenusRouteImport } from './routes/_authenticated/contenus'
+import { Route as AuthenticatedSsiRouteImport } from './routes/_authenticated/ssi'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 import { Route as AuthenticatedTresorerieRouteImport } from './routes/_authenticated/tresorerie'
 import { Route as AuthenticatedUnitesRouteImport } from './routes/_authenticated/unites'
@@ -85,6 +86,11 @@ const AuthenticatedContenusRoute = AuthenticatedContenusRouteImport.update({
   path: '/contenus',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSsiRoute = AuthenticatedSsiRouteImport.update({
+  id: '/ssi',
+  path: '/ssi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTableauDeBordRoute =
   AuthenticatedTableauDeBordRouteImport.update({
     id: '/tableau-de-bord',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
+  '/ssi': typeof AuthenticatedSsiRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
+  '/ssi': typeof AuthenticatedSsiRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/social': typeof SocialRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/contenus': typeof AuthenticatedContenusRoute
+  '/_authenticated/ssi': typeof AuthenticatedSsiRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/_authenticated/tresorerie': typeof AuthenticatedTresorerieRoute
   '/_authenticated/unites': typeof AuthenticatedUnitesRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/administration'
     | '/contenus'
+    | '/ssi'
     | '/tableau-de-bord'
     | '/tresorerie'
     | '/unites'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/administration'
     | '/contenus'
+    | '/ssi'
     | '/tableau-de-bord'
     | '/tresorerie'
     | '/unites'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/_authenticated/administration'
     | '/_authenticated/contenus'
+    | '/_authenticated/ssi'
     | '/_authenticated/tableau-de-bord'
     | '/_authenticated/tresorerie'
     | '/_authenticated/unites'
@@ -303,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContenusRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ssi': {
+      id: '/_authenticated/ssi'
+      path: '/ssi'
+      fullPath: '/ssi'
+      preLoaderRoute: typeof AuthenticatedSsiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tableau-de-bord': {
       id: '/_authenticated/tableau-de-bord'
       path: '/tableau-de-bord'
@@ -330,6 +349,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
   AuthenticatedContenusRoute: typeof AuthenticatedContenusRoute
+  AuthenticatedSsiRoute: typeof AuthenticatedSsiRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
   AuthenticatedTresorerieRoute: typeof AuthenticatedTresorerieRoute
   AuthenticatedUnitesRoute: typeof AuthenticatedUnitesRoute
@@ -338,6 +358,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
   AuthenticatedContenusRoute: AuthenticatedContenusRoute,
+  AuthenticatedSsiRoute: AuthenticatedSsiRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
   AuthenticatedTresorerieRoute: AuthenticatedTresorerieRoute,
   AuthenticatedUnitesRoute: AuthenticatedUnitesRoute,

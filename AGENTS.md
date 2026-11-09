@@ -14,3 +14,5 @@
 - Invitation and recovery links return to the public password-setting page; validate the resulting user session even if Auth already consumed the hash, and let Auth enforce recovery/password-change rules.
 - Unit dashboards use authenticated server functions and RLS-backed unit assignments; branch configuration is separate from member data so responsible users cannot access unassigned units.
 - Public content tables use `visible` + `deleted_at` (soft delete); public reads filter both, editors manage everything from the private content page, and `purge_corbeille()` hard-deletes after 30 days — so nothing is lost by a single click.
+- SSI operations use authenticated server functions and the shared `can_access_ssi()` RLS capability; Maîtrise access requires a separate protected habilitation, while technical administrators manage permissions without automatically reading social cases.
+- SSI evidence lives in a private bucket with authenticated RLS and short-lived signed links; campaign limits and Ramadan-to-Eid provenance are enforced by database triggers to prevent client bypasses.

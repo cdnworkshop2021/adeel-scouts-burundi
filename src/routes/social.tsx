@@ -1,20 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery, queryOptions } from '@tanstack/react-query';
 import { SiteLayout, PageTitle } from '@/components/site-layout';
-import { supabase } from '@/integrations/supabase/client';
+import { getSocialTextes } from '@/lib/ssi.functions';
 import { ssiHead } from '@/lib/ssi';
 import logo from '@/assets/logo-adeel.jpeg.asset.json';
 
+const options = queryOptions({ queryKey: ['public', 'ssi_textes'], queryFn: () => getSocialTextes() });
 export const Route = createFileRoute('/social')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(options),
   head: () => ssiHead('Social ADEEL', 'Actions sociales et solidarité du Groupe Scout Musulman ADEEL au Burundi.'),
   component: Social,
 });
 function Social() {
-  const textes = useQuery({ queryKey: ['public', 'ssi_textes'], queryFn: async () => {
-    const r = await supabase.from('ssi_textes').select('id,titre,contenu').eq('visible', true).is('deleted_at', null).order('ordre');
-    if (r.error) throw r.error;
-    return r.data;
-  } });
+  const textes = useSuspenseQuery(options);
   return <SiteLayout><PageTitle titre="Social ADEEL" sousTitre="Justice - Unité - Service" />
     <div className="mx-auto max-w-6xl px-5 py-12">
       <img src={logo.url} alt="Emblème officiel ADEEL" className="mb-8 h-24 w-24 object-contain" />

@@ -64,6 +64,13 @@
       "when": 1794301544909,
       "tag": "0008_ssi_corbeille_textes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794302017974,
+      "tag": "0009_ssi_demandes_publiques",
+      "breakpoints": true
     }
   ]
 }

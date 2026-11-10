@@ -20,7 +20,9 @@ export const getSocialTextes = createServerFn({ method: 'GET' }).handler(async (
   });
   const r = await publicClient.from('ssi_textes').select('id,titre,contenu').eq('visible', true).is('deleted_at', null).order('ordre');
   if (r.error) throw new Error('Présentation sociale indisponible.');
-  return r.data;
+  const campagnes = await publicClient.rpc('ssi_public_campaigns');
+  if (campagnes.error) throw new Error('Campagnes sociales indisponibles.');
+  return { textes: r.data, campagnes: campagnes.data };
 });
 
 export const getSSIAccess = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

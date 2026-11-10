@@ -373,6 +373,24 @@ export type Database = {
         }
         Relationships: []
       }
+      ssi_public_rate_limits: {
+        Row: {
+          cle: string
+          debut: string
+          nombre: number
+        }
+        Insert: {
+          cle: string
+          debut?: string
+          nombre?: number
+        }
+        Update: {
+          cle?: string
+          debut?: string
+          nombre?: number
+        }
+        Relationships: []
+      }
       ssi_textes: {
         Row: {
           contenu: string
@@ -534,6 +552,25 @@ export type Database = {
         Returns: boolean
       }
       purge_corbeille: { Args: never; Returns: undefined }
+      ssi_public_campaigns: {
+        Args: never
+        Returns: {
+          fermeture: string
+          id: string
+          titre: string
+        }[]
+      }
+      ssi_public_rate_limit: { Args: { _cle: string }; Returns: boolean }
+      ssi_submit_public: {
+        Args: {
+          _campagne: string
+          _contact: string
+          _motif: string
+          _nom: string
+          _pieces: string[]
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role:

@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from '@tanstack/react-start';
+import { getSSIAccess } from '@/lib/ssi.functions';
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo-adeel.jpeg.asset.json";
 import { Button } from "@/components/ui/button";
@@ -40,6 +42,8 @@ function TableauDeBord() {
   const [profil, setProfil] = useState<{ nom: string; prenom: string } | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
   const [email, setEmail] = useState("");
+  const accessSSI = useServerFn(getSSIAccess);
+  const ssi = useQuery({ queryKey: ['ssi-access'], queryFn: () => accessSSI(), retry: false });
 
   useEffect(() => {
     let actif = true;
@@ -107,6 +111,7 @@ function TableauDeBord() {
         {roles.includes('admin') && <Button className="mt-8" asChild><Link to="/administration">Gérer les comptes et les rôles</Link></Button>}
         {(roles.includes('admin') || roles.includes('chef_groupe')) && <Button className="mt-8 ml-3" variant="outline" asChild><Link to="/contenus">Gérer les contenus du site</Link></Button>}
         {roles.some(r => ['admin','chef_groupe','maitre','cde','tresorier'].includes(r)) && <Button className="mt-8 ml-3" variant="outline" asChild><Link to="/tresorerie">Trésorerie</Link></Button>}
+        {ssi.data === true && <Button className="mt-8 ml-3" variant="outline" asChild><Link to="/ssi">SSI - ADEEL</Link></Button>}
         <Suspense fallback={<p className="mt-8">Chargement des unités…</p>}><UnitDashboard compact /></Suspense>
         {email && <AccountSettings key={nomComplet + email} initialName={nomComplet} initialEmail={email} />}
 

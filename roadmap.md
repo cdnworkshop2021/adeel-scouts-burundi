@@ -30,4 +30,4 @@
 - [x] Espace SSI confidentiel, habilitations spécifiques de la Maîtrise, campagnes et dossiers avec justificatifs.
 - [ ] Vérifier le parcours privé de dépôt et de reconduction avec un compte connecté : session fournie expirée, renouvellement impossible sans compte correspondant ; 11 tests de règles réussis.
 - [ ] Connexion des scouts par matricule et dépôt personnel des demandes : étape suivante après le registre SSI.
-- [ ] Ajouter et vérifier le formulaire public avec pièces privées, limité aux campagnes externes ouvertes, sans lecture publique des dossiers.
+- [x] Formulaire public avec pièces privées, limité aux campagnes externes ouvertes ; demande test soumise et relue dans le registre SSI connecté.

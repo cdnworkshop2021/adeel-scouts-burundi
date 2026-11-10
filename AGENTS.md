@@ -16,3 +16,4 @@
 - Public content tables use `visible` + `deleted_at` (soft delete); public reads filter both, editors manage everything from the private content page, and `purge_corbeille()` hard-deletes after 30 days — so nothing is lost by a single click.
 - SSI operations use authenticated server functions and the shared `can_access_ssi()` RLS capability; Maîtrise access requires a separate protected habilitation, while technical administrators manage permissions without automatically reading social cases.
 - SSI evidence lives in a private bucket with authenticated RLS and short-lived signed links; campaign limits and Ramadan-to-Eid provenance are enforced by database triggers to prevent client bypasses.
+- Public SSI intake uses same-origin multipart POST with an HttpOnly double-submit token, persistent rate limiting, bounded file validation, and a service-role-only RPC that rechecks campaign dates; responses never return dossier fields or evidence URLs.

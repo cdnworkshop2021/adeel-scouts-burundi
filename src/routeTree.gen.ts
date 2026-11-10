@@ -25,6 +25,7 @@ import { Route as AuthenticatedSsiRouteImport } from './routes/_authenticated/ss
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 import { Route as AuthenticatedTresorerieRouteImport } from './routes/_authenticated/tresorerie'
 import { Route as AuthenticatedUnitesRouteImport } from './routes/_authenticated/unites'
+import { Route as ApiSsiDemandeRouteImport } from './routes/api/ssi-demande'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,6 +108,11 @@ const AuthenticatedUnitesRoute = AuthenticatedUnitesRouteImport.update({
   path: '/unites',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiSsiDemandeRoute = ApiSsiDemandeRouteImport.update({
+  id: '/api/ssi-demande',
+  path: '/api/ssi-demande',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
+  '/api/ssi-demande': typeof ApiSsiDemandeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tresorerie': typeof AuthenticatedTresorerieRoute
   '/unites': typeof AuthenticatedUnitesRoute
+  '/api/ssi-demande': typeof ApiSsiDemandeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/_authenticated/tresorerie': typeof AuthenticatedTresorerieRoute
   '/_authenticated/unites': typeof AuthenticatedUnitesRoute
+  '/api/ssi-demande': typeof ApiSsiDemandeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/tableau-de-bord'
     | '/tresorerie'
     | '/unites'
+    | '/api/ssi-demande'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/tableau-de-bord'
     | '/tresorerie'
     | '/unites'
+    | '/api/ssi-demande'
   id:
     | '__root__'
     | '/'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tableau-de-bord'
     | '/_authenticated/tresorerie'
     | '/_authenticated/unites'
+    | '/api/ssi-demande'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -227,6 +239,7 @@ export interface RootRouteChildren {
   HistoriqueRoute: typeof HistoriqueRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SocialRoute: typeof SocialRoute
+  ApiSsiDemandeRoute: typeof ApiSsiDemandeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUnitesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/ssi-demande': {
+      id: '/api/ssi-demande'
+      path: '/api/ssi-demande'
+      fullPath: '/api/ssi-demande'
+      preLoaderRoute: typeof ApiSsiDemandeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -378,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   HistoriqueRoute: HistoriqueRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SocialRoute: SocialRoute,
+  ApiSsiDemandeRoute: ApiSsiDemandeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

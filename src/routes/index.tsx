@@ -68,12 +68,12 @@ function Index() {
   return (
     <SiteLayout>
         <section className="relative overflow-hidden bg-primary text-primary-foreground">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 md:grid-cols-[1.3fr_1fr] md:py-28">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 md:grid-cols-[1.3fr_1fr] md:py-14">
             <div>
               <p className="mb-4 inline-block rounded-full bg-gold px-3 py-1 text-xs font-semibold uppercase tracking-widest text-foreground">
                 Burundi
               </p>
-              <h1 className="font-display text-5xl font-extrabold leading-[1.05] md:text-7xl">
+              <h1 className="font-display text-4xl font-extrabold leading-[1.05] md:text-5xl">
                 Justice.
                 <br />
                 Unité.
@@ -86,8 +86,8 @@ function Index() {
               </p>
             </div>
             <div className="flex justify-center">
-              <div className="rounded-full bg-card p-4 shadow-2xl ring-8 ring-accent/40">
-                <img src={logo.url} alt="Emblème du Groupe Scout ADEEL" className="h-64 w-64 rounded-full object-contain" />
+              <div className="rounded-full bg-card p-3 shadow-2xl ring-4 ring-accent/40">
+                <img src={logo.url} alt="Emblème du Groupe Scout ADEEL" className="h-36 w-36 rounded-full md:h-44 md:w-44 object-contain" />
               </div>
             </div>
           </div>

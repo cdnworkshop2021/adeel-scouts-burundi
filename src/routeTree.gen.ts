@@ -15,6 +15,7 @@ import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChangerMotDePasseRouteImport } from './routes/changer-mot-de-passe'
+import { Route as FaireUnDonRouteImport } from './routes/faire-un-don'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -54,6 +55,11 @@ const AuthRoute = AuthRouteImport.update({
 const ChangerMotDePasseRoute = ChangerMotDePasseRouteImport.update({
   id: '/changer-mot-de-passe',
   path: '/changer-mot-de-passe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaireUnDonRoute = FaireUnDonRouteImport.update({
+  id: '/faire-un-don',
+  path: '/faire-un-don',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalerieRoute = GalerieRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
   '/changer-mot-de-passe': typeof ChangerMotDePasseRoute
+  '/faire-un-don': typeof FaireUnDonRoute
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
   '/changer-mot-de-passe': typeof ChangerMotDePasseRoute
+  '/faire-un-don': typeof FaireUnDonRoute
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
   '/changer-mot-de-passe': typeof ChangerMotDePasseRoute
+  '/faire-un-don': typeof FaireUnDonRoute
   '/galerie': typeof GalerieRoute
   '/historique': typeof HistoriqueRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/actualites'
     | '/auth'
     | '/changer-mot-de-passe'
+    | '/faire-un-don'
     | '/galerie'
     | '/historique'
     | '/reset-password'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/actualites'
     | '/auth'
     | '/changer-mot-de-passe'
+    | '/faire-un-don'
     | '/galerie'
     | '/historique'
     | '/reset-password'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/actualites'
     | '/auth'
     | '/changer-mot-de-passe'
+    | '/faire-un-don'
     | '/galerie'
     | '/historique'
     | '/reset-password'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   ActualitesRoute: typeof ActualitesRoute
   AuthRoute: typeof AuthRoute
   ChangerMotDePasseRoute: typeof ChangerMotDePasseRoute
+  FaireUnDonRoute: typeof FaireUnDonRoute
   GalerieRoute: typeof GalerieRoute
   HistoriqueRoute: typeof HistoriqueRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       path: '/changer-mot-de-passe'
       fullPath: '/changer-mot-de-passe'
       preLoaderRoute: typeof ChangerMotDePasseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faire-un-don': {
+      id: '/faire-un-don'
+      path: '/faire-un-don'
+      fullPath: '/faire-un-don'
+      preLoaderRoute: typeof FaireUnDonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/galerie': {
@@ -394,6 +414,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActualitesRoute: ActualitesRoute,
   AuthRoute: AuthRoute,
   ChangerMotDePasseRoute: ChangerMotDePasseRoute,
+  FaireUnDonRoute: FaireUnDonRoute,
   GalerieRoute: GalerieRoute,
   HistoriqueRoute: HistoriqueRoute,
   ResetPasswordRoute: ResetPasswordRoute,

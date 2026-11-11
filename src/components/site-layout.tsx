@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import logo from "@/assets/logo-adeel.jpeg.asset.json";
+import { useDonsConfig } from "@/lib/dons";
 
 const liens = [
   { to: "/", label: "Accueil" },
@@ -12,6 +13,7 @@ const liens = [
 ] as const;
 
 export function SiteLayout({ children }: { children: ReactNode }) {
+  const dons = useDonsConfig();
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur">
@@ -27,6 +29,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 {l.label}
               </Link>
             ))}
+            {dons.data?.actif && (
+              <Link to="/faire-un-don" className="rounded-full bg-accent px-4 py-2 text-accent-foreground shadow-sm hover:opacity-90">Faire un don</Link>
+            )}
           </nav>
         </div>
       </header>

@@ -19,7 +19,7 @@ export function DonsAdmin() {
     e.preventDefault(); setBusy(true);
     const { error } = await supabase.from("site_dons").update({ ...f, updated_at: new Date().toISOString() }).eq("id", 1);
     setBusy(false);
-    if (error) return toast.error("Enregistrement impossible (réservé à l'administrateur principal).");
+    if (error) { toast.error("Enregistrement impossible (réservé à l'administrateur principal)."); return; }
     toast.success("Paramètres des dons enregistrés."); await client.invalidateQueries({ queryKey: ["site-dons"] });
   }
   return (

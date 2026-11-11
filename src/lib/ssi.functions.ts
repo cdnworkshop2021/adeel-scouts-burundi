@@ -89,3 +89,17 @@ export const setSSIHabilitation = createServerFn({ method: 'POST' }).middleware(
     if (r.error) throw new Error('Habilitation SSI impossible.');
     return { success: true };
   });
+export const resumerDemandeSSI = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ texte: z.string().trim().min(20).max(6000) }))
+  .handler(async ({ data, context }) => {
+    const access = await context.supabase.rpc('can_access_ssi');
+    if (access.error || !access.data) throw new Error('Accès SSI réservé.');
+    const { masquerDonnees } = await import('./ssi-anonymat');
+    const { resumerDemande } = await import('./ssi-resume.server');
+    try { return { resume: await resumerDemande(masquerDonnees(data.texte)) }; }
+    catch (e) {
+      console.error('ssi-resume', e);
+      return { resume: '', error: e instanceof Error && /Crédits|sollicité|configuré|autorisé/.test(e.message) ? e.message : 'Résumé indisponible pour le moment.' };
+    }
+  });

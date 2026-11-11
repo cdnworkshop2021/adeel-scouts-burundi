@@ -71,6 +71,13 @@
       "when": 1794302017974,
       "tag": "0009_ssi_demandes_publiques",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794407116718,
+      "tag": "0010_site_dons",
+      "breakpoints": true
     }
   ]
 }

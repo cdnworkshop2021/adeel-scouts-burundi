@@ -185,6 +185,36 @@ export type Database = {
         }
         Relationships: []
       }
+      site_dons: {
+        Row: {
+          actif: boolean
+          coordonnees: string
+          id: number
+          message: string
+          titre: string
+          updated_at: string
+          whatsapp: string
+        }
+        Insert: {
+          actif?: boolean
+          coordonnees?: string
+          id?: number
+          message?: string
+          titre?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Update: {
+          actif?: boolean
+          coordonnees?: string
+          id?: number
+          message?: string
+          titre?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       site_personnes: {
         Row: {
           biographie: string

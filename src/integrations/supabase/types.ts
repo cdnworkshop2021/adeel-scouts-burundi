@@ -26,6 +26,7 @@ export type Database = {
           titre: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           contenu?: string
           created_at?: string
@@ -66,6 +67,7 @@ export type Database = {
           valide_le: string | null
           valide_par: string | null
         }
+        ComputedFields: never
         Insert: {
           commentaire_validation?: string
           cree_le?: string
@@ -107,6 +109,7 @@ export type Database = {
           legende: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -136,6 +139,7 @@ export type Database = {
           titre: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           annee: string
           created_at?: string
@@ -167,6 +171,7 @@ export type Database = {
           telephone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -195,6 +200,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           actif?: boolean
           coordonnees?: string
@@ -228,6 +234,7 @@ export type Database = {
           photo_url: string | null
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           biographie?: string
           categorie: string
@@ -264,6 +271,7 @@ export type Database = {
           titre: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           contenu?: string
           created_at?: string
@@ -295,6 +303,7 @@ export type Database = {
           source_ramadan: string | null
           titre: string
         }
+        ComputedFields: never
         Insert: {
           created_by?: string
           evenement: string
@@ -340,6 +349,7 @@ export type Database = {
           source_dossier: string | null
           statut: string
         }
+        ComputedFields: never
         Insert: {
           avis?: string
           campagne_id: string
@@ -391,6 +401,7 @@ export type Database = {
           fonction: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attribue_par?: string
           fonction: string
@@ -409,6 +420,7 @@ export type Database = {
           debut: string
           nombre: number
         }
+        ComputedFields: never
         Insert: {
           cle: string
           debut?: string
@@ -430,6 +442,7 @@ export type Database = {
           titre: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           contenu: string
           deleted_at?: string | null
@@ -458,6 +471,7 @@ export type Database = {
           titre: string
           unit_code: string
         }
+        ComputedFields: never
         Insert: {
           activity_on: string
           created_at?: string
@@ -484,6 +498,7 @@ export type Database = {
           unit_code: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           unit_code: string
@@ -516,6 +531,7 @@ export type Database = {
           subgroup: string
           unit_code: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -547,6 +563,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -566,14 +583,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_access_ssi: { Args: never; Returns: boolean }
+      can_access_ssi: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_access_unit: {
         Args: { _unit: string; _write?: boolean }
         Returns: boolean
       }
-      can_read_finances: { Args: never; Returns: boolean }
-      can_submit_depense: { Args: never; Returns: boolean }
-      can_validate_depense: { Args: never; Returns: boolean }
+      can_read_finances: { Args: Record<PropertyKey, never>; Returns: boolean }
+      can_submit_depense: { Args: Record<PropertyKey, never>; Returns: boolean }
+      can_validate_depense: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -581,9 +601,9 @@ export type Database = {
         }
         Returns: boolean
       }
-      purge_corbeille: { Args: never; Returns: undefined }
+      purge_corbeille: { Args: Record<PropertyKey, never>; Returns: undefined }
       ssi_public_campaigns: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           fermeture: string
           id: string

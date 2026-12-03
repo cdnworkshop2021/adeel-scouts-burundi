@@ -78,6 +78,13 @@
       "when": 1794407116718,
       "tag": "0010_site_dons",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796282669905,
+      "tag": "0011_site_global_contacts",
+      "breakpoints": true
     }
   ]
 }

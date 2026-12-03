@@ -221,6 +221,34 @@ export type Database = {
         }
         Relationships: []
       }
+      site_parametres_globaux: {
+        Row: {
+          adresse: string
+          email: string
+          id: number
+          telephone: string
+          updated_at: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          adresse?: string
+          email?: string
+          id?: number
+          telephone?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Update: {
+          adresse?: string
+          email?: string
+          id?: number
+          telephone?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       site_personnes: {
         Row: {
           biographie: string

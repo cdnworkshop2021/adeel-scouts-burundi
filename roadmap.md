@@ -1,3 +1,8 @@
+# Navigation privée et paramètres du site
+- [ ] Installer le menu latéral persistant, repliable et adapté aux accès réels.
+- [ ] Ajouter les coordonnées globales modifiables et centraliser les paramètres des dons.
+- [ ] Vérifier les permissions, l’enregistrement et la navigation sur ordinateur et téléphone.
+
 # Accès administrateur
 - [x] Fermer les inscriptions publiques et conserver une connexion sécurisée.
 - [x] Créer le compte principal Groupe Scout ADEEL et lui attribuer le rôle admin.

@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import logo from "@/assets/logo-adeel.jpeg.asset.json";
 import { useDonsConfig } from "@/lib/dons";
+import { useQuery } from '@tanstack/react-query';
+import { siteSettingsOptions } from '@/lib/site-settings-query';
 
 const liens = [
   { to: "/", label: "Accueil" },
@@ -14,6 +16,8 @@ const liens = [
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const dons = useDonsConfig();
+  const settings = useQuery(siteSettingsOptions);
+  const contacts = settings.data;
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur">
@@ -38,7 +42,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
         © {new Date().getFullYear()} Groupe Scout ADEEL · Justice - Unité - Service ·{" "}
-        <a href="mailto:contact.adeelscouts@gmail.com" className="text-secondary underline">contact.adeelscouts@gmail.com</a>
+        {contacts?.email && <a href={`mailto:${contacts.email}`} className="break-all text-secondary underline">{contacts.email}</a>}
+        {contacts?.telephone && <> · <a href={`tel:${contacts.telephone.replace(/[^+\d]/g, '')}`} className="text-secondary underline">{contacts.telephone}</a></>}
+        {contacts?.whatsapp && <> · <a href={`https://wa.me/${contacts.whatsapp.replace(/\D/g, '')}`} className="text-secondary underline">WhatsApp</a></>}
+        {contacts?.adresse && <p className="mt-2 whitespace-pre-line px-5">{contacts.adresse}</p>}
         {" · "}
         <Link to="/auth" search={{ redirect: undefined }} className="opacity-70 hover:opacity-100">Espace Membres</Link>
       </footer>

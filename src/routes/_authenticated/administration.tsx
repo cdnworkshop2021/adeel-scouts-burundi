@@ -15,7 +15,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { UNITS } from '@/lib/units';
 import { assignUnit } from '@/lib/units.functions';
 import { SSIHabilitation } from '@/components/ssi-habilitations';
-import { DonsAdmin } from '@/components/dons-admin';
 
 export const Route = createFileRoute('/_authenticated/administration')({
   head: () => ({ meta: [
@@ -73,7 +72,7 @@ function AdminPage() {
     <header className="border-b border-border"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4"><h1 className="font-display text-2xl font-bold text-primary">Administration ADEEL</h1><Button variant="outline" asChild><Link to="/tableau-de-bord">Mon espace</Link></Button></div></header>
     <div className="mx-auto max-w-6xl px-5 py-8">
       {accounts.isPending ? <p>Chargement…</p> : accounts.error ? <p role="alert">Accès indisponible ou réservé aux administrateurs.</p> : <>
-        <DonsAdmin />
+        <Button asChild variant="outline" className="mb-8"><Link to="/parametres">Paramètres du site et des dons</Link></Button>
         <section className="border-b border-border pb-8"><h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold"><UserPlus className="h-5 w-5" />Enregistrer un responsable</h2>
           <form onSubmit={submit} className="grid items-end gap-4 md:grid-cols-4">
             <div className="space-y-2"><Label htmlFor="account-name">Nom</Label><Input id="account-name" required maxLength={100} value={nom} onChange={e => setNom(e.target.value)} /></div>

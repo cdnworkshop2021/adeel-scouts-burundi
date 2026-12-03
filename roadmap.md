@@ -1,7 +1,7 @@
 # Navigation privée et paramètres du site
-- [ ] Installer le menu latéral persistant, repliable et adapté aux accès réels.
-- [ ] Ajouter les coordonnées globales modifiables et centraliser les paramètres des dons.
-- [ ] Vérifier les permissions, l’enregistrement et la navigation sur ordinateur et téléphone.
+- [x] Installer le menu latéral persistant, repliable et adapté aux accès réels.
+- [x] Ajouter les coordonnées globales modifiables et centraliser les paramètres des dons.
+- [x] Vérifier les permissions, l’enregistrement et la navigation sur ordinateur et téléphone (compte temporaire, refus d’écriture directe et déconnexion).
 
 # Accès administrateur
 - [x] Fermer les inscriptions publiques et conserver une connexion sécurisée.

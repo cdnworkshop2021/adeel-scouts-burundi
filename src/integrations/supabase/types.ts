@@ -584,6 +584,34 @@ export type Database = {
         }
         Relationships: []
       }
+      unit_settings: {
+        Row: {
+          branch: string
+          leader_name: string
+          name: string
+          subgroup_label: string
+          unit_code: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch: string
+          leader_name?: string
+          name: string
+          subgroup_label: string
+          unit_code: string
+          updated_at?: string
+        }
+        Update: {
+          branch?: string
+          leader_name?: string
+          name?: string
+          subgroup_label?: string
+          unit_code?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -622,6 +650,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      cockpit_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

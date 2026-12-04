@@ -3,7 +3,8 @@ export const LECTURE_ROLES = ['admin', 'chef_groupe', 'maitre', 'cde', 'tresorie
 export const STATUTS: Record<string, string> = { en_attente: 'En attente', validee: 'Validée', rejetee: 'Rejetée' };
 
 export function peutSaisir(roles: string[]) {
-  return roles.some(r => (LECTURE_ROLES as readonly string[]).includes(r));
+  // Seul le Trésorier saisit les dépenses ; les autres lecteurs conservent leur consultation.
+  return roles.includes('tresorier');
 }
 /** D9 : seul le Trésorier ou un membre du CDE valide, et jamais l'auteur de la dépense. */
 export function peutValider(roles: string[], userId: string, auteurId: string) {

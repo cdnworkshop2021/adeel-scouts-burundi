@@ -4,6 +4,10 @@ import { Settings } from 'lucide-react';
 import { siteSettingsOptions, privateNavigationOptions } from '@/lib/site-settings-query';
 import { SiteSettingsForm } from '@/components/site-settings-form';
 import { DonsAdmin } from '@/components/dons-admin';
+// Ajouter les réglages administrables des cartes du cockpit.
+import { BranchSettingsForm } from '@/components/branch-settings-form';
+// Précharger les réglages des branches uniquement pour les administrateurs.
+import { branchSettingsOptions } from '@/lib/cockpit-query';
 
 export const Route = createFileRoute('/_authenticated/parametres')({
   head: () => ({ meta: [
@@ -15,7 +19,8 @@ export const Route = createFileRoute('/_authenticated/parametres')({
   ] }),
   loader: async ({ context }) => {
     const nav = await context.queryClient.ensureQueryData(privateNavigationOptions);
-    if (nav.access.settings) await context.queryClient.ensureQueryData(siteSettingsOptions);
+    // Ne pas charger les réglages privés si le compte n'est pas administrateur.
+    if (nav.access.settings) await Promise.all([context.queryClient.ensureQueryData(siteSettingsOptions), context.queryClient.ensureQueryData(branchSettingsOptions)]);
   },
   component: SettingsPage,
 });
@@ -28,5 +33,6 @@ function SettingsPage() {
 }
 function SettingsContent() {
   const { data } = useSuspenseQuery(siteSettingsOptions);
-  return <><SiteSettingsForm initial={data} /><DonsAdmin /></>;
+  // Conserver les coordonnées et les dons, puis ajouter la configuration des branches.
+  return <><SiteSettingsForm initial={data} /><DonsAdmin /><BranchSettingsForm /></>;
 }

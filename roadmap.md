@@ -1,3 +1,8 @@
+# Phase 1 — Cockpit du Chef de Groupe
+- [ ] Ajouter les douze indicateurs réels protégés et les quatre cartes de branches configurables depuis les paramètres.
+- [ ] Organiser huit actions rapides, conserver le profil et réserver la saisie des dépenses au Trésorier.
+- [ ] Vérifier le cockpit connecté, les accès restreints, les paramètres et les formats ordinateur/téléphone.
+
 # Corrections de sécurité sélectionnées
 - [x] Limiter les coordonnées publiques à la fiche officielle et contrôler les nouvelles valeurs des dépenses.
 - [x] Protéger les photos non publiées tout en conservant leur affichage public et leur gestion privée.

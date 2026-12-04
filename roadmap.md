@@ -1,3 +1,8 @@
+# Corrections de sécurité sélectionnées
+- [x] Limiter les coordonnées publiques à la fiche officielle et contrôler les nouvelles valeurs des dépenses.
+- [x] Protéger les photos non publiées tout en conservant leur affichage public et leur gestion privée.
+- [x] Vérifier les trois corrections (10 tests, scan ciblé et parcours connecté de masquage/restauration) et mettre à jour uniquement leurs signalements.
+
 # Navigation privée et paramètres du site
 - [x] Installer le menu latéral persistant, repliable et adapté aux accès réels.
 - [x] Ajouter les coordonnées globales modifiables et centraliser les paramètres des dons.

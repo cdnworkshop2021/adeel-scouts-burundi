@@ -1,7 +1,7 @@
 # Phase 1 — Cockpit du Chef de Groupe
-- [ ] Ajouter les douze indicateurs réels protégés et les quatre cartes de branches configurables depuis les paramètres.
-- [ ] Organiser huit actions rapides, conserver le profil et réserver la saisie des dépenses au Trésorier.
-- [ ] Vérifier le cockpit connecté, les accès restreints, les paramètres et les formats ordinateur/téléphone.
+- [x] Ajouter les douze indicateurs réels protégés et les quatre cartes de branches configurables depuis les paramètres.
+- [x] Organiser huit actions rapides, conserver le profil et réserver la saisie des dépenses au Trésorier ; présences et rapports restent désactivés jusqu'à leurs phases respectives.
+- [x] Vérifier le cockpit connecté avec un compte temporaire, les douze agrégats comparés aux registres réels, les accès d'un responsable de Meute et du Trésorier, les réglages restaurés et les formats ordinateur/téléphone ; 23 tests réussis.
 
 # Corrections de sécurité sélectionnées
 - [x] Limiter les coordonnées publiques à la fiche officielle et contrôler les nouvelles valeurs des dépenses.

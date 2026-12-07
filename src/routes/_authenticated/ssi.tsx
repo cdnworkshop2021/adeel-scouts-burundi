@@ -42,7 +42,13 @@ function SSI() {
   const [edit, setEdit] = useState<string | null>(null);
   const [avis, setAvis] = useState('');
   const [etat, setEtat] = useState<keyof typeof SSI_STATUTS>('en_attente');
-  const refresh = () => client.invalidateQueries({ queryKey: ['ssi-registre'] });
+  // Actualiser aussi les totaux sociaux du cockpit après dépôt, décision ou reconduction.
+  const refresh = () => Promise.all([
+    // Recharger le registre confidentiel sous les droits de l'utilisateur connecté.
+    client.invalidateQueries({ queryKey: ['ssi-registre'] }),
+    // Invalider uniquement la synthèse administrative, sans lire de dossiers supplémentaires.
+    client.invalidateQueries({ queryKey: ['cockpit'] }),
+  ]);
   async function action(work: () => Promise<unknown>, message: string) {
     setBusy(true);
     try { await work(); toast.success(message); await refresh(); }

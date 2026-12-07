@@ -5,16 +5,18 @@ import { UNIT_CODES, allowedUnits, canManageUnit } from './units';
 import { assertAdminAccess } from './admin-access';
 
 export const getUnitDashboard = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const [roles, assignments, members, activities] = await Promise.all([
+  const [roles, assignments, members, activities, settings] = await Promise.all([
     context.supabase.from('user_roles').select('role').eq('user_id', context.userId),
     context.supabase.from('unit_assignments').select('unit_code').eq('user_id', context.userId),
     context.supabase.from('unit_members').select('id,unit_code,nom,prenom,subgroup,status,joined_on').order('nom'),
     context.supabase.from('unit_activities').select('id,unit_code,titre,activity_on,lieu').order('activity_on', { ascending: false }),
+    // Réutiliser les appellations administrées depuis les paramètres pour tous les espaces de branches.
+    context.supabase.from('unit_settings').select('unit_code,name,branch,subgroup_label').limit(4),
   ]);
-  if (roles.error || assignments.error || members.error || activities.error) throw new Error('Impossible de charger les unités.');
+  if (roles.error || assignments.error || members.error || activities.error || settings.error) throw new Error('Impossible de charger les unités.');
   const roleList = (roles.data ?? []).map(r => r.role);
   const assigned = (assignments.data ?? []).map(a => a.unit_code);
-  return { units: allowedUnits(roleList, assigned).map(u => ({ ...u, writable: canManageUnit(roleList, assigned, u.code) })), members: members.data ?? [], activities: activities.data ?? [] };
+  return { units: allowedUnits(roleList, assigned).map(u => ({ ...u, name: settings.data?.find(s => s.unit_code === u.code)?.name ?? u.name, branch: settings.data?.find(s => s.unit_code === u.code)?.branch ?? u.branch, writable: canManageUnit(roleList, assigned, u.code) })), members: members.data ?? [], activities: activities.data ?? [] };
 });
 
 export const saveUnitMember = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])

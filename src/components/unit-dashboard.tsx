@@ -15,26 +15,29 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 
 export const unitDashboardOptions = queryOptions({ queryKey: ['unit-dashboard'], queryFn: () => getUnitDashboard(), staleTime: 30_000 });
 
-export function UnitDashboard({ compact = false }: { compact?: boolean }) {
+// Reprendre les liens du cockpit en contrôlant toujours le périmètre réel chargé par le serveur.
+export function UnitDashboard({ compact = false, initialUnit, initialTab, initialAction }: { compact?: boolean; initialUnit?: UnitCode | undefined; initialTab?: 'members' | 'activities' | undefined; initialAction?: 'member' | 'activity' | undefined }) {
   const { data } = useSuspenseQuery(unitDashboardOptions);
   const client = useQueryClient();
   const saveMember = useServerFn(saveUnitMember);
   const saveActivity = useServerFn(saveUnitActivity);
-  const [selected, setSelected] = useState<UnitCode | 'all'>('all');
+  // Ne sélectionner une branche demandée que si le serveur confirme son accès.
+  const startingUnit = data.units.find(u => u.code === initialUnit);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Bujumbura', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const [selected, setSelected] = useState<UnitCode | 'all'>(startingUnit?.code ?? 'all');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('actif');
   const [busy, setBusy] = useState(false);
-  const [member, setMember] = useState<{ id?: string; unit_code: UnitCode; nom: string; prenom: string; subgroup: string; joined_on: string; status: 'actif' | 'archive' } | null>(null);
-  const [activity, setActivity] = useState<{ unit_code: UnitCode; titre: string; activity_on: string; lieu: string } | null>(null);
+  const [member, setMember] = useState<{ id?: string; unit_code: UnitCode; nom: string; prenom: string; subgroup: string; joined_on: string; status: 'actif' | 'archive' } | null>(() => initialAction === 'member' && startingUnit?.writable ? { unit_code: startingUnit.code, nom: '', prenom: '', subgroup: '', joined_on: today, status: 'actif' } : null);
+  const [activity, setActivity] = useState<{ unit_code: UnitCode; titre: string; activity_on: string; lieu: string } | null>(() => initialAction === 'activity' && startingUnit?.writable ? { unit_code: startingUnit.code, titre: '', activity_on: today, lieu: '' } : null);
   const unit = data.units.find(u => u.code === selected) ?? (data.units.length === 1 ? data.units[0] : undefined);
   const writable = unit?.writable ?? false;
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Bujumbura', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const members = data.members.filter(m => !unit || m.unit_code === unit.code);
   const activities = data.activities.filter(a => !unit || a.unit_code === unit.code);
   const visible = members.filter(m => m.status === status && `${m.prenom} ${m.nom} ${m.subgroup}`.toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr')));
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
-    try { if (member) await saveMember({ data: member }); else if (activity) await saveActivity({ data: activity }); await client.invalidateQueries({ queryKey: ['unit-dashboard'] }); setMember(null); setActivity(null); toast.success('Enregistrement effectué.'); }
+    try { if (member) await saveMember({ data: member }); else if (activity) await saveActivity({ data: activity }); await Promise.all([client.invalidateQueries({ queryKey: ['unit-dashboard'] }), client.invalidateQueries({ queryKey: ['cockpit'] })]); setMember(null); setActivity(null); toast.success('Enregistrement effectué.'); }
     catch (error) { toast.error(error instanceof Error ? error.message : 'Enregistrement impossible.'); }
     finally { setBusy(false); }
   }
@@ -42,7 +45,7 @@ export function UnitDashboard({ compact = false }: { compact?: boolean }) {
   return <section className="mt-8">
     <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="font-display text-2xl font-bold text-primary">{unit?.name ?? 'Vue globale des unités'}</h2>{compact ? <Button asChild variant="outline"><Link to="/unites">Ouvrir les unités<ArrowRight /></Link></Button> : <Select value={unit?.code ?? 'all'} onValueChange={v => { const found = UNITS.find(u => u.code === v); setSelected(found?.code ?? 'all'); }}><SelectTrigger className="w-56" aria-label="Unité"><SelectValue /></SelectTrigger><SelectContent>{data.units.length > 1 && <SelectItem value="all">Toutes les unités</SelectItem>}{data.units.map(u => <SelectItem key={u.code} value={u.code}>{u.name}</SelectItem>)}</SelectContent></Select>}</div>
     <div className="my-6 grid grid-cols-2 gap-6 border-y border-border py-6"><div><Users className="mb-2 h-5 w-5 text-secondary" /><p className="font-display text-3xl font-bold">{members.filter(m => m.status === 'actif').length}</p><p className="text-muted-foreground">Membres actifs</p></div><div><CalendarDays className="mb-2 h-5 w-5 text-secondary" /><p className="font-display text-3xl font-bold">{activities.filter(a => a.activity_on >= today).length}</p><p className="text-muted-foreground">Activités à venir</p></div></div>
-    {compact ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.units.map(u => <Link to="/unites" key={u.code} className="rounded-lg border border-border bg-card p-5"><h3 className="font-display text-lg font-bold">{u.name}</h3><p className="text-sm text-secondary">{u.branch}</p><p className="mt-4 text-sm">{data.members.filter(m => m.unit_code === u.code && m.status === 'actif').length} membres actifs</p></Link>)}</div> : <Tabs defaultValue="members">
+    {compact ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.units.map(u => <Link to="/unites" key={u.code} className="rounded-lg border border-border bg-card p-5"><h3 className="font-display text-lg font-bold">{u.name}</h3><p className="text-sm text-secondary">{u.branch}</p><p className="mt-4 text-sm">{data.members.filter(m => m.unit_code === u.code && m.status === 'actif').length} membres actifs</p></Link>)}</div> : <Tabs defaultValue={initialTab ?? (initialAction === "activity" ? "activities" : "members")}>
       <TabsList><TabsTrigger value="members">Membres</TabsTrigger><TabsTrigger value="activities">Activités & calendrier</TabsTrigger></TabsList>
       <TabsContent value="members"><div className="my-5 flex flex-wrap gap-3"><Input className="max-w-xs" aria-label="Rechercher un membre" placeholder="Rechercher un membre" value={search} onChange={e => setSearch(e.target.value)} /><Select value={status} onValueChange={setStatus}><SelectTrigger className="w-40" aria-label="Statut des membres"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="actif">Actifs</SelectItem><SelectItem value="archive">Archivés</SelectItem></SelectContent></Select>{writable && unit && <Button onClick={() => setMember({ unit_code: unit.code, nom: '', prenom: '', subgroup: '', joined_on: today, status: 'actif' })}><Plus />Ajouter un membre</Button>}</div>
       <div className="divide-y divide-border">{visible.map(m => <article className="flex items-center justify-between gap-3 py-4" key={m.id}><div><h3 className="font-semibold">{m.prenom} {m.nom}</h3><p className="text-sm text-muted-foreground">{UNITS.find(u => u.code === m.unit_code)?.name} · {m.subgroup || 'Sans sous-groupe'}</p></div>{data.units.find(u => u.code === m.unit_code)?.writable && <Button variant="ghost" size="icon" aria-label={`Modifier ${m.prenom} ${m.nom}`} title="Modifier le membre" onClick={() => { const code = UNITS.find(u => u.code === m.unit_code)?.code; if (code) setMember({ ...m, unit_code: code, status: m.status === 'archive' ? 'archive' : 'actif' }); }}><Pencil /></Button>}</article>)}{!visible.length && <p className="py-8 text-muted-foreground">Aucun membre correspondant.</p>}</div></TabsContent>

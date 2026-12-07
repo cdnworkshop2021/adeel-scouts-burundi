@@ -1,135 +1,46 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from '@tanstack/react-start';
-import { getSSIAccess } from '@/lib/ssi.functions';
-import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/logo-adeel.jpeg.asset.json";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { AccountSettings } from '@/components/account-settings';
-import { Suspense } from 'react';
-import { UnitDashboard } from '@/components/unit-dashboard';
+// Déclarer la page privée dans le routeur déjà utilisé par ADEEL.
+import { createFileRoute, useRouter } from '@tanstack/react-router';
+// Réinitialiser la limite d'erreur des lectures lors d'une nouvelle tentative.
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
+// Réutiliser le cockpit avec ses douze indicateurs et ses actions autorisées.
+import { Cockpit } from '@/components/cockpit';
+// Préparer les mêmes données que celles lues par le composant du cockpit.
+import { cockpitOptions } from '@/lib/cockpit-query';
+// Réutiliser le bouton du système visuel pour relancer une lecture échouée.
+import { Button } from '@/components/ui/button';
 
-export const Route = createFileRoute("/_authenticated/tableau-de-bord")({
-  head: () => ({
-    meta: [
-      { title: "Tableau de bord — Groupe Scout ADEEL" },
-      { name: 'description', content: 'Votre espace privé au Groupe Scout ADEEL.' },
-      { property: 'og:title', content: 'Mon espace — Groupe Scout ADEEL' },
-      { property: 'og:description', content: 'Espace privé des responsables et membres ADEEL.' },
-      { property: 'og:type', content: 'website' },
-      { name: 'twitter:card', content: 'summary' },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
-  component: TableauDeBord,
+// Conserver l'adresse existante et sa protection par le parent authentifié.
+export const Route = createFileRoute('/_authenticated/tableau-de-bord')({
+  // Définir une identité propre à cette page privée, sans image de prévisualisation personnelle.
+  head: () => ({ meta: [
+    // Nommer explicitement le cockpit du Groupe dans l'onglet du navigateur.
+    { title: 'Cockpit des responsables — Groupe Scout ADEEL' },
+    // Décrire la synthèse administrative sans inclure de données personnelles.
+    { name: 'description', content: 'Tableau de bord privé : effectifs, branches, finances et Service Social Interne ADEEL.' },
+    // Préparer les métadonnées de titre et de description de cette page.
+    { property: 'og:title', content: 'Cockpit des responsables — Groupe Scout ADEEL' },
+    { property: 'og:description', content: 'Espace sécurisé de pilotage du Groupe Scout ADEEL.' },
+    // Identifier une page web et empêcher son indexation publique.
+    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' },
+  ] }),
+  // Attendre les chiffres autorisés avant d'afficher la synthèse.
+  loader: async ({ context }) => { await context.queryClient.ensureQueryData({ ...cockpitOptions, revalidateIfStale: true }); },
+  // Présenter un état d'attente sans chiffres temporaires inventés.
+  pendingComponent: () => <p className="p-8 text-muted-foreground">Chargement du tableau de bord…</p>,
+  // Fournir une récupération explicite plutôt qu'un écran blanc.
+  errorComponent: CockpitError,
+  // Prévoir aussi l'absence éventuelle de page dans le cycle du routeur.
+  notFoundComponent: () => <p className="p-8">Tableau de bord introuvable.</p>,
+  // Réutiliser le menu latéral installé dans la structure privée du projet.
+  component: Cockpit,
 });
 
-const ROLE_LABELS: Record<string, string> = {
-  admin: "Administrateur",
-  chef_groupe: "Chef de Groupe",
-  maitre: "Maîtrise",
-  cde: "Conseil des Dirigeants (CDE)",
-  tresorier: "Trésorier",
-  responsable_unite: "Responsable d'unité",
-  soins: "Responsable des soins",
-};
-
-function TableauDeBord() {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [profil, setProfil] = useState<{ nom: string; prenom: string } | null>(null);
-  const [roles, setRoles] = useState<string[]>([]);
-  const [email, setEmail] = useState("");
-  const accessSSI = useServerFn(getSSIAccess);
-  const ssi = useQuery({ queryKey: ['ssi-access'], queryFn: () => accessSSI(), retry: false });
-
-  useEffect(() => {
-    let actif = true;
-    (async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const user = userData.user;
-      if (!user || !actif) return;
-      setEmail(user.email ?? "");
-      const [{ data: profilData }, { data: rolesData }] = await Promise.all([
-        supabase.from("profiles").select("nom, prenom").eq("id", user.id).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", user.id),
-      ]);
-      if (!actif) return;
-      if (profilData) setProfil(profilData);
-      setRoles((rolesData ?? []).map((r) => r.role));
-    })();
-    return () => {
-      actif = false;
-    };
-  }, []);
-
-  async function handleSignOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", search: { redirect: undefined }, replace: true });
-  }
-
-  const nomComplet = profil ? `${profil.prenom} ${profil.nom}`.trim() : "";
-
-  return (
-    <div className="flex min-h-screen flex-col bg-muted">
-      <header className="border-b border-border bg-card/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <Link to="/" className="flex items-center gap-3">
-            <img src={logo.url} alt="Logo du Groupe Scout ADEEL" className="h-10 w-10 rounded-full object-contain" />
-            <span className="font-display text-lg font-bold text-primary">Groupe Scout ADEEL</span>
-          </Link>
-          <Button variant="outline" size="sm" onClick={handleSignOut}>
-            Se déconnecter
-          </Button>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">
-        <h1 className="font-display text-3xl font-bold text-primary">
-          Bonjour{nomComplet ? ` ${nomComplet}` : ""}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{email}</p>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          {roles.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Aucun rôle attribué pour le moment — l'administrateur activera vos accès.
-            </p>
-          ) : (
-            roles.map((r) => (
-              <Badge key={r} variant="secondary">
-                {ROLE_LABELS[r] ?? r}
-              </Badge>
-            ))
-          )}
-        </div>
-
-        {roles.includes('admin') && <Button className="mt-8" asChild><Link to="/administration">Gérer les comptes et les rôles</Link></Button>}
-        {(roles.includes('admin') || roles.includes('chef_groupe')) && <Button className="mt-8 ml-3" variant="outline" asChild><Link to="/contenus">Gérer les contenus du site</Link></Button>}
-        {roles.some(r => ['admin','chef_groupe','maitre','cde','tresorier'].includes(r)) && <Button className="mt-8 ml-3" variant="outline" asChild><Link to="/tresorerie">Trésorerie</Link></Button>}
-        {ssi.data === true && <Button className="mt-8 ml-3" variant="outline" asChild><Link to="/ssi">SSI - ADEEL</Link></Button>}
-        <Suspense fallback={<p className="mt-8">Chargement des unités…</p>}><UnitDashboard compact /></Suspense>
-        {email && <AccountSettings key={nomComplet + email} initialName={nomComplet} initialEmail={email} />}
-
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="font-display text-lg font-bold text-primary">Trésorerie</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Les dépenses avec double validation (Trésorier + CDE) seront gérées ici.
-            </p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="font-display text-lg font-bold text-primary">Documents</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Les espaces documents séparés (CDE, Maîtrise, Sachems) seront ajoutés ensuite.
-            </p>
-          </div>
-        </div>
-      </main>
-    </div>
-  );
+// Relancer proprement le chargement des indicateurs après une erreur passagère.
+function CockpitError() {
+  // Accéder au routeur pour répéter la lecture serveur protégée.
+  const router = useRouter();
+  // Permettre à la lecture de sortir de son état d'erreur.
+  const boundary = useQueryErrorResetBoundary();
+  // Donner une action de récupération compréhensible sans révéler de détails internes.
+  return <div role="alert" className="space-y-4 p-8"><p>Le tableau de bord est momentanément indisponible.</p><Button onClick={() => { boundary.reset(); void router.invalidate(); }}>Réessayer</Button></div>;
 }

@@ -52,7 +52,9 @@ function Tresorerie() {
     const commentaire = statut === 'rejetee' ? window.prompt('Motif du rejet ?') ?? '' : '';
     if (statut === 'rejetee' && !commentaire.trim()) return;
     const { error } = await supabase.from('depenses').update({ statut, commentaire_validation: commentaire }).eq('id', id);
-    if (error) toast.error(error.message); else { toast.success(statut === 'validee' ? 'Dépense validée.' : 'Dépense rejetée.'); qc.invalidateQueries({ queryKey: ['depenses'] }); }
+    if (error) toast.error(error.message); else { toast.success(statut === 'validee' ? 'Dépense validée.' : 'Dépense rejetée.'); qc.invalidateQueries({ queryKey: ['depenses'] });
+      // Actualiser les totaux du cockpit après une opération financière.
+      qc.invalidateQueries({ queryKey: ['cockpit'] }); }
   }
 
   return <main className="min-h-screen bg-background">
@@ -95,7 +97,9 @@ function NouvelleDepense() {
     setBusy(true);
     const { error } = await supabase.from('depenses').insert({ motif: f.motif.trim(), description: f.description.trim(), montant_bif: montant, depense_le: f.date, unit_code: f.unit || null, justificatif: f.justificatif.trim() });
     setBusy(false);
-    if (error) toast.error('Enregistrement impossible.'); else { toast.success('Dépense soumise pour validation.'); setF(vide); qc.invalidateQueries({ queryKey: ['depenses'] }); }
+    if (error) toast.error('Enregistrement impossible.'); else { toast.success('Dépense soumise pour validation.'); setF(vide); qc.invalidateQueries({ queryKey: ['depenses'] });
+      // Actualiser les totaux du cockpit après une opération financière.
+      qc.invalidateQueries({ queryKey: ['cockpit'] }); }
   }
   return <form onSubmit={envoyer} className="grid gap-4 rounded-lg border border-dashed border-border p-5 sm:grid-cols-2">
     <h2 className="font-display text-xl font-bold sm:col-span-2">Nouvelle dépense</h2>

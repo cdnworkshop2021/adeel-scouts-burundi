@@ -162,6 +162,117 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_destinataires: {
+        Row: {
+          notification_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          notification_id: string
+          user_id: string
+        }
+        Update: {
+          notification_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_destinataires_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_destinataires_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_lectures: {
+        Row: {
+          lu_le: string
+          notification_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lu_le?: string
+          notification_id: string
+          user_id: string
+        }
+        Update: {
+          lu_le?: string
+          notification_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_lectures_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_lectures_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          categorie: string
+          created_at: string
+          cree_par: string
+          deleted_at: string | null
+          id: string
+          lien: string | null
+          message: string
+          priorite: string
+          roles_cibles: Database["public"]["Enums"]["app_role"][]
+          titre: string
+          tous: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          categorie?: string
+          created_at?: string
+          cree_par: string
+          deleted_at?: string | null
+          id?: string
+          lien?: string | null
+          message: string
+          priorite?: string
+          roles_cibles?: Database["public"]["Enums"]["app_role"][]
+          titre: string
+          tous?: boolean
+          updated_at?: string
+        }
+        Update: {
+          categorie?: string
+          created_at?: string
+          cree_par?: string
+          deleted_at?: string | null
+          id?: string
+          lien?: string | null
+          message?: string
+          priorite?: string
+          roles_cibles?: Database["public"]["Enums"]["app_role"][]
+          titre?: string
+          tous?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

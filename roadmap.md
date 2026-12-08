@@ -1,3 +1,10 @@
+# Notifications internes
+- [ ] Créer le registre PostgreSQL des notifications, le ciblage par rôle et l’état de lecture personnel.
+- [ ] Ajouter la cloche, le compteur de non lues et la page de suivi dans l’espace privé.
+- [ ] Permettre aux administrateurs de créer, modifier, archiver, restaurer et purger les notifications.
+- [ ] Alerter automatiquement les validateurs de dépenses et les responsables SSI habilités.
+- [ ] Vérifier les droits, le ciblage, les lectures et les parcours connectés.
+
 # Phase 1 — Cockpit du Chef de Groupe
 - [x] Ajouter les douze indicateurs réels protégés et les quatre cartes de branches configurables depuis les paramètres.
 - [x] Organiser huit actions rapides, conserver le profil et réserver la saisie des dépenses au Trésorier ; présences et rapports restent désactivés jusqu'à leurs phases respectives.

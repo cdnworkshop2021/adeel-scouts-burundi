@@ -22,6 +22,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SocialRouteImport } from './routes/social'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedContenusRouteImport } from './routes/_authenticated/contenus'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedParametresRouteImport } from './routes/_authenticated/parametres'
 import { Route as AuthenticatedSsiRouteImport } from './routes/_authenticated/ssi'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
@@ -94,6 +95,12 @@ const AuthenticatedContenusRoute = AuthenticatedContenusRouteImport.update({
   path: '/contenus',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedParametresRoute = AuthenticatedParametresRouteImport.update({
   id: '/parametres',
   path: '/parametres',
@@ -139,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/ssi': typeof AuthenticatedSsiRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -159,6 +167,7 @@ export interface FileRoutesByTo {
   '/social': typeof SocialRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/contenus': typeof AuthenticatedContenusRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/ssi': typeof AuthenticatedSsiRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -181,6 +190,7 @@ export interface FileRoutesById {
   '/social': typeof SocialRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/contenus': typeof AuthenticatedContenusRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/parametres': typeof AuthenticatedParametresRoute
   '/_authenticated/ssi': typeof AuthenticatedSsiRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/administration'
     | '/contenus'
+    | '/notifications'
     | '/parametres'
     | '/ssi'
     | '/tableau-de-bord'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/administration'
     | '/contenus'
+    | '/notifications'
     | '/parametres'
     | '/ssi'
     | '/tableau-de-bord'
@@ -244,6 +256,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/_authenticated/administration'
     | '/_authenticated/contenus'
+    | '/_authenticated/notifications'
     | '/_authenticated/parametres'
     | '/_authenticated/ssi'
     | '/_authenticated/tableau-de-bord'
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContenusRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/parametres': {
       id: '/_authenticated/parametres'
       path: '/parametres'
@@ -408,6 +428,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
   AuthenticatedContenusRoute: typeof AuthenticatedContenusRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedParametresRoute: typeof AuthenticatedParametresRoute
   AuthenticatedSsiRoute: typeof AuthenticatedSsiRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
@@ -418,6 +439,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
   AuthenticatedContenusRoute: AuthenticatedContenusRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedParametresRoute: AuthenticatedParametresRoute,
   AuthenticatedSsiRoute: AuthenticatedSsiRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,

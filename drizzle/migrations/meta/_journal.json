@@ -113,6 +113,20 @@
       "when": 1796716999943,
       "tag": "0015_restreindre_lecture_publique_dons",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796717281028,
+      "tag": "0016_notifications_internes_ciblees",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796717292956,
+      "tag": "0017_corriger_destinataires_notifications_ssi",
+      "breakpoints": true
     }
   ]
 }

@@ -19,7 +19,7 @@ export const notificationFormSchema = z.object({
   // Refuser toute priorité inconnue avant l’écriture dans PostgreSQL.
   priorite: z.enum(PRIORITES_NOTIFICATIONS),
   // Autoriser uniquement un lien interne commençant par une seule barre oblique.
-  lien: z.string().trim().max(300).refine(valeur => valeur === '' || /^\/(?!\/)/.test(valeur), 'Utilisez un lien interne, par exemple /unites.'),
+  lien: z.string().trim().max(300).refine(valeur => valeur === '' || /^\/[A-Za-z0-9/_-]*$/.test(valeur), 'Utilisez un chemin interne simple, par exemple /unites.'),
   // Indiquer si la notification concerne tous les membres disposant d’un compte.
   tous: z.boolean(),
   // Enregistrer les rôles choisis lorsque la notification n’est pas générale.
@@ -31,6 +31,29 @@ export const notificationFormSchema = z.object({
     contexte.addIssue({ code: z.ZodIssueCode.custom, path: ['roles_cibles'], message: 'Choisissez tous les membres ou au moins un rôle.' });
   }
 });
+
+// Valider les réglages des événements sans permettre de divulgation financière vers un rôle non autorisé.
+export const notificationRegleSchema = z.object({
+  // Les codes identifient les deux événements existants et ne constituent pas des paramètres de présentation.
+  code: z.enum(['depense', 'ssi']),
+  // Permettre de suspendre un événement sans retirer le module des espaces privés.
+  actif: z.boolean(),
+  // Permettre de modifier chaque texte généré depuis l’interface.
+  titre: z.string().trim().min(1).max(160),
+  message: z.string().trim().min(1).max(2000),
+  // Conserver les deux priorités reconnues par les écrans.
+  priorite: z.enum(PRIORITES_NOTIFICATIONS),
+  // Restreindre les choix aux rôles techniques réellement disponibles.
+  roles_cibles: z.array(z.enum(ACCOUNT_ROLES)),
+}).superRefine((regle, contexte) => {
+  // Le ciblage SSI provient toujours des habilitations protégées, jamais de ces cases.
+  const valide = regle.code === 'ssi' ? regle.roles_cibles.length === 0 : regle.roles_cibles.length > 0 && regle.roles_cibles.every(role => ['admin', 'chef_groupe', 'maitre', 'cde', 'tresorier'].includes(role));
+  // Refuser les réglages qui augmenteraient les droits d’un responsable d’unité.
+  if (!valide) contexte.addIssue({ code: z.ZodIssueCode.custom, path: ['roles_cibles'], message: 'Destinataires incompatibles avec les droits de cet espace.' });
+});
+
+// Décrire les champs éditables des règles automatiques.
+export type NotificationRegle = z.infer<typeof notificationRegleSchema> & { libelle: string };
 
 // Définir les valeurs effectivement manipulées par le formulaire administrateur.
 export type NotificationFormValues = z.infer<typeof notificationFormSchema>;

@@ -227,6 +227,40 @@ export type Database = {
           },
         ]
       }
+      notification_regles: {
+        Row: {
+          actif: boolean
+          code: string
+          libelle: string
+          message: string
+          priorite: string
+          roles_cibles: Database["public"]["Enums"]["app_role"][]
+          titre: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actif?: boolean
+          code: string
+          libelle: string
+          message: string
+          priorite?: string
+          roles_cibles?: Database["public"]["Enums"]["app_role"][]
+          titre: string
+          updated_at?: string
+        }
+        Update: {
+          actif?: boolean
+          code?: string
+          libelle?: string
+          message?: string
+          priorite?: string
+          roles_cibles?: Database["public"]["Enums"]["app_role"][]
+          titre?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           categorie: string
@@ -237,6 +271,7 @@ export type Database = {
           lien: string | null
           message: string
           priorite: string
+          regle_code: string | null
           roles_cibles: Database["public"]["Enums"]["app_role"][]
           titre: string
           tous: boolean
@@ -252,6 +287,7 @@ export type Database = {
           lien?: string | null
           message: string
           priorite?: string
+          regle_code?: string | null
           roles_cibles?: Database["public"]["Enums"]["app_role"][]
           titre: string
           tous?: boolean
@@ -266,12 +302,21 @@ export type Database = {
           lien?: string | null
           message?: string
           priorite?: string
+          regle_code?: string | null
           roles_cibles?: Database["public"]["Enums"]["app_role"][]
           titre?: string
           tous?: boolean
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notifications_regle_code_fkey"
+            columns: ["regle_code"]
+            isOneToOne: false
+            referencedRelation: "notification_regles"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -767,6 +812,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      peut_recevoir_notification: {
+        Args: { _notification: string }
         Returns: boolean
       }
       purge_corbeille: { Args: Record<PropertyKey, never>; Returns: undefined }

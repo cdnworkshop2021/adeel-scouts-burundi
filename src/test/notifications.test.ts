@@ -1,7 +1,7 @@
 // Importer le moteur de tests utilisé par les autres règles du projet.
 import { describe, expect, it } from 'vitest';
 // Importer les règles de ciblage et de validation à vérifier.
-import { notificationFormSchema, notificationPourMembre, nombreNotificationsNonLues } from '@/lib/notifications';
+import { notificationFormSchema, notificationPourMembre, nombreNotificationsNonLues, notificationRegleSchema } from '@/lib/notifications';
 // Importer le type officiel des rôles pour construire des exemples valides.
 import type { AccountRole } from '@/lib/admin-access';
 
@@ -50,5 +50,25 @@ describe('Notifications internes ADEEL', () => {
   it('compte uniquement les notifications sans date de lecture', () => {
     // Deux messages sur trois sont non lus dans cet exemple.
     expect(nombreNotificationsNonLues([{ lu_le: null }, { lu_le: '2026-12-08T08:00:00Z' }, { lu_le: null }])).toBe(2);
+  });
+
+  // Vérifier qu’un lien ambigu ne peut pas quitter l’origine de l’application.
+  it('refuse les chemins interprétables comme un domaine externe', () => {
+    const base = { titre: 'Information', message: 'Message interne', categorie: 'general', priorite: 'normale', tous: true, roles_cibles: [] };
+    for (const lien of ['//example.com', '/\\example.com', '/%5cexample.com']) {
+      expect(notificationFormSchema.safeParse({ ...base, lien }).success).toBe(false);
+    }
+  });
+
+  // Maintenir l’absence d’accès financier pour les responsables d’unité.
+  it('interdit le ciblage financier du responsable d’unité', () => {
+    expect(notificationRegleSchema.safeParse({ code: 'depense', actif: true, titre: 'Dépense', message: 'À vérifier', priorite: 'importante', roles_cibles: ['responsable_unite'] }).success).toBe(false);
+    expect(notificationRegleSchema.safeParse({ code: 'depense', actif: true, titre: 'Dépense', message: 'À vérifier', priorite: 'importante', roles_cibles: ['tresorier', 'cde'] }).success).toBe(true);
+  });
+
+  // Les habilitations SSI ne peuvent pas être remplacées par un simple rôle de Maîtrise.
+  it('réserve les alertes SSI aux capacités protégées', () => {
+    expect(notificationRegleSchema.safeParse({ code: 'ssi', actif: true, titre: 'SSI', message: 'À vérifier', priorite: 'importante', roles_cibles: ['maitre'] }).success).toBe(false);
+    expect(notificationRegleSchema.safeParse({ code: 'ssi', actif: true, titre: 'SSI', message: 'À vérifier', priorite: 'importante', roles_cibles: [] }).success).toBe(true);
   });
 });

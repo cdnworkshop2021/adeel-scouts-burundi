@@ -11,7 +11,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 // Réutiliser le contrôle du rôle administrateur existant.
 import { assertAdminAccess } from './admin-access';
 // Réutiliser les schémas, types et règles de ciblage partagés avec l’interface.
-import { notificationFormSchema, notificationPourMembre, type NotificationAdmin, type NotificationMembre, type PrioriteNotification } from './notifications';
+import { notificationFormSchema, notificationPourMembre, notificationRegleSchema, type NotificationRegle, type NotificationAdmin, type NotificationMembre, type PrioriteNotification } from './notifications';
 
 // Définir le client authentifié utilisé par les lectures personnelles.
 type ClientAuthentifie = SupabaseClient<Database>;
@@ -19,22 +19,24 @@ type ClientAuthentifie = SupabaseClient<Database>;
 // Charger les notifications réellement destinées à un membre, y compris lorsqu’il est administrateur.
 async function chargerNotificationsMembre(supabase: ClientAuthentifie, userId: string): Promise<NotificationMembre[]> {
   // Lire en parallèle les messages actifs, les rôles du membre et ses ciblages individuels.
-  const [notifications, roles, individuelles] = await Promise.all([
+  const [notifications, roles, individuelles, ssi] = await Promise.all([
     // La politique RLS limite déjà les non-administrateurs aux messages qui leur sont destinés.
-    supabase.from('notifications').select('id,titre,message,categorie,priorite,lien,tous,roles_cibles,created_at').is('deleted_at', null).order('created_at', { ascending: false }).limit(100),
+    supabase.from('notifications').select('id,titre,message,categorie,priorite,lien,tous,roles_cibles,created_at,regle_code').is('deleted_at', null).order('created_at', { ascending: false }),
     // Les rôles sont lus dans la table protégée et jamais depuis des données du navigateur.
     supabase.from('user_roles').select('role').eq('user_id', userId),
     // La politique de cette table ne retourne que les destinataires individuels du membre connecté.
     supabase.from('notification_destinataires').select('notification_id').eq('user_id', userId),
+    // Recontrôler l’habilitation sociale même pour un administrateur pouvant gérer tous les messages.
+    supabase.rpc('can_access_ssi'),
   ]);
   // Refuser de présenter une liste partielle comme si le chargement avait réussi.
-  if (notifications.error || roles.error || individuelles.error) throw new Error('Notifications momentanément indisponibles.');
+  if (notifications.error || roles.error || individuelles.error || ssi.error) throw new Error('Notifications momentanément indisponibles.');
   // Préparer les valeurs utilisées par le filtre personnel.
   const rolesMembre = (roles.data ?? []).map(ligne => ligne.role);
   // Indexer les identifiants individuels pour un filtrage rapide.
   const ciblesIndividuelles = new Set((individuelles.data ?? []).map(ligne => ligne.notification_id));
   // Écarter notamment les alertes destinées à d’autres rôles qu’un administrateur peut gérer mais ne doit pas recevoir.
-  const selectionnees = (notifications.data ?? []).filter(notification => notificationPourMembre(notification, rolesMembre, ciblesIndividuelles.has(notification.id)));
+  const selectionnees = (notifications.data ?? []).filter(notification => (notification.regle_code !== 'ssi' || ssi.data === true) && notificationPourMembre(notification, rolesMembre, ciblesIndividuelles.has(notification.id)));
   // Éviter une requête de lectures vide lorsque le membre n’a aucune notification.
   if (selectionnees.length === 0) return [];
   // Charger uniquement les lectures du titulaire de la session pour les messages retenus.
@@ -179,7 +181,8 @@ export const adminCreateNotification = createServerFn({ method: 'POST' })
 // Modifier une notification existante sans changer sa paternité ni sa date de création.
 export const adminUpdateNotification = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(notificationFormSchema.extend({ id: z.string().uuid() }))
+  // Combiner le schéma affiné avec l’identifiant sans perdre la validation des destinataires.
+  .inputValidator(notificationFormSchema.and(z.object({ id: z.string().uuid() })))
   .handler(async ({ data, context }) => {
     // Contrôler le rôle avant toute modification.
     const controle = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
@@ -187,6 +190,10 @@ export const adminUpdateNotification = createServerFn({ method: 'POST' })
     assertAdminAccess(controle.data, controle.error);
     // Extraire l’identifiant pour ne pas l’inclure dans les colonnes modifiées.
     const { id, ...champs } = data;
+    // Empêcher le changement des destinataires protégés d’une alerte sociale automatique.
+    const originale = await context.supabase.from('notifications').select('regle_code').eq('id', id).single();
+    // Les textes des futures alertes sociales sont modifiés dans leurs réglages dédiés.
+    if (originale.error || originale.data.regle_code === 'ssi') throw new Error('Modifiez les futures alertes SSI depuis les réglages automatiques.');
     // Mettre à jour le contenu et le ciblage avec une date de modification réelle.
     const resultat = await context.supabase.from('notifications').update({
       titre: champs.titre,
@@ -254,3 +261,27 @@ export const adminPurgeNotification = createServerFn({ method: 'POST' })
     // Confirmer la suppression définitive.
     return { success: true };
   });
+
+// Charger les réglages automatiques avec les droits de l’administrateur connecté.
+export const adminListNotificationRules = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  // Refuser les lectures à toute autre fonction, même lors d’un appel direct.
+  const controle = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+  assertAdminAccess(controle.data, controle.error);
+  // Lire les réglages conservés dans PostgreSQL, sans configuration locale parallèle.
+  const resultat = await context.supabase.from('notification_regles').select('*').order('code');
+  if (resultat.error) throw new Error('Réglages des alertes indisponibles.');
+  // Valider les valeurs avant de les transmettre aux formulaires.
+  return resultat.data.map(regle => ({ ...notificationRegleSchema.parse(regle), libelle: regle.libelle })) satisfies NotificationRegle[];
+});
+
+// Sauvegarder l’activation, les textes et les destinataires autorisés d’un événement.
+export const adminSaveNotificationRule = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(notificationRegleSchema).handler(async ({ data, context }) => {
+  // Contrôler le rôle réel avant toute écriture des réglages.
+  const controle = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+  assertAdminAccess(controle.data, controle.error);
+  // Ne pas modifier le code ni le libellé technique du raccordement existant.
+  const { code, ...champs } = data;
+  const resultat = await context.supabase.from('notification_regles').update({ ...champs, updated_at: new Date().toISOString() }).eq('code', code).select('code').single();
+  if (resultat.error) throw new Error('Enregistrement des réglages impossible.');
+  return { success: true };
+});

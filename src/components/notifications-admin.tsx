@@ -25,6 +25,8 @@ import { adminArchiveNotification, adminCreateNotification, adminListNotificatio
 import { formaterDateNotification, notificationVide, type NotificationAdmin, type NotificationFormValues, type PrioriteNotification } from '@/lib/notifications';
 // Réutiliser le délai de corbeille déjà appliqué aux autres contenus administrables.
 import { joursRestants } from '@/lib/corbeille';
+// Séparer les réglages des événements automatiques des annonces manuelles.
+import { NotificationRulesForm } from '@/components/notification-rules-form';
 
 // Décrire le ciblage sans afficher les identifiants des destinataires individuels.
 function decrireCiblage(notification: NotificationAdmin): string {
@@ -198,7 +200,7 @@ export function NotificationsAdmin() {
       <h2 id="notifications-admin-titre" className="font-display text-2xl font-bold text-primary">Administration des notifications</h2>
       <p className="mt-1 text-sm text-muted-foreground">Rédigez une annonce pour tous les membres ou pour des rôles précis.</p>
     </div>
-    <form id="notification-formulaire" onSubmit={enregistrer} className="grid gap-4 rounded-xl border border-border bg-card p-5 md:grid-cols-2">
+    <form id="notification-formulaire" onSubmit={enregistrer} className="grid gap-4 border-y border-border py-5 md:grid-cols-2">
       <div className="space-y-2">
         <Label htmlFor="notification-titre">Titre</Label>
         <Input id="notification-titre" required maxLength={160} value={formulaire.titre} onChange={evenement => setFormulaire({ ...formulaire, titre: evenement.target.value })} placeholder="Ex. Réunion de la Maîtrise" />
@@ -240,11 +242,13 @@ export function NotificationsAdmin() {
       </div>
     </form>
 
+    <NotificationRulesForm />
+
     <div className="mt-8 flex flex-wrap items-center gap-2">
       <Button variant={onglet === 'actives' ? 'default' : 'outline'} onClick={() => setOnglet('actives')}>Notifications actives</Button>
       <Button variant={onglet === 'corbeille' ? 'default' : 'outline'} onClick={() => setOnglet('corbeille')}>Corbeille</Button>
     </div>
-    {notifications.isPending ? <p className="mt-5 text-muted-foreground">Chargement de l’administration…</p> : notifications.error ? <p role="alert" className="mt-5 text-destructive">Administration des notifications indisponible.</p> : <div className="mt-5 divide-y divide-border rounded-xl border border-border bg-card">
+    {notifications.isPending ? <p className="mt-5 text-muted-foreground">Chargement de l’administration…</p> : notifications.error ? <p role="alert" className="mt-5 text-destructive">Administration des notifications indisponible.</p> : <div className="mt-5 divide-y divide-border">
       {liste.map(notification => {
         // Calculer le délai restant uniquement pour une notification présente dans la corbeille.
         const jours = notification.deleted_at ? joursRestants(notification.deleted_at) : 0;
@@ -264,7 +268,7 @@ export function NotificationsAdmin() {
             </div>
             <div className="flex flex-wrap gap-2">
               {!notification.deleted_at ? <>
-                <Button size="sm" variant="outline" disabled={occupation} onClick={() => commencerEdition(notification)}><Pencil />Modifier</Button>
+                <Button size="sm" variant="outline" disabled={occupation || notification.ciblage_individuel} title={notification.ciblage_individuel ? 'Modifiez le texte des prochaines alertes dans les réglages automatiques.' : 'Modifier la notification'} onClick={() => commencerEdition(notification)}><Pencil />Modifier</Button>
                 <Button size="sm" variant="ghost" disabled={occupation} onClick={() => mettreALaCorbeille(notification.id)}><Archive />Corbeille</Button>
               </> : <>
                 <Button size="sm" variant="outline" disabled={occupation} onClick={() => restaurerNotification(notification.id)}><RotateCcw />Restaurer</Button>

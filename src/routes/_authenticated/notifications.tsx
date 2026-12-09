@@ -101,7 +101,7 @@ function NotificationsPage() {
     <div className="mx-auto max-w-5xl px-5 py-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-3 font-display text-3xl font-bold text-primary"><Bell />Notifications internes</h1>
+          <h1 className="flex items-start gap-3 font-display text-3xl font-bold text-primary"><Bell className="mt-1 shrink-0" /><span>Notifications internes</span></h1>
           <p className="mt-2 text-sm text-muted-foreground">Retrouvez les annonces et alertes destinées à votre fonction.</p>
         </div>
         <Button variant="outline" asChild><Link to="/tableau-de-bord">Mon espace</Link></Button>
@@ -115,7 +115,7 @@ function NotificationsPage() {
           <Button size="sm" variant="ghost" disabled={nonLues === 0} onClick={toutMarquerLu}><CheckCheck />Tout marquer comme lu</Button>
         </div>
         {notifications.isPending ? <p className="mt-6 text-muted-foreground">Chargement des notifications…</p> : notifications.error ? <div className="mt-6 rounded-lg border border-border bg-card p-5"><p role="alert" className="text-destructive">Notifications indisponibles.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => notifications.refetch()}>Réessayer</Button></div> : <div className="mt-5 space-y-3">
-          {liste.map(notification => <article key={notification.id} className={`rounded-xl border p-5 ${notification.lu_le ? 'border-border bg-card' : 'border-secondary bg-primary/5'}`}>
+          {liste.map(notification => <article key={notification.id} className={`rounded-lg border p-5 ${notification.lu_le ? 'border-border bg-card' : 'border-secondary bg-primary/5'}`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 // Importer le lien statique vers la page complète des notifications.
 import { Link } from '@tanstack/react-router';
+// Afficher une erreur compréhensible lorsqu’une lecture ne peut pas être enregistrée.
+import { toast } from 'sonner';
 // Importer les icônes accessibles de la cloche et des états de lecture.
 import { Bell, CheckCheck, ChevronRight } from 'lucide-react';
 // Importer le bouton partagé pour conserver l’apparence de l’espace privé.
@@ -32,20 +34,30 @@ export function NotificationsBell() {
 
   // Marquer un message comme lu avant d’ouvrir éventuellement son lien interne.
   async function ouvrirNotification(id: string, lien: string | null) {
+    try {
     // Enregistrer la lecture sans bloquer durablement l’utilisateur en cas de lien absent.
     await marquerLue({ data: { id } });
     // Actualiser immédiatement le compteur après la lecture.
     await client.invalidateQueries({ queryKey: ['notifications-mes'] });
     // Ouvrir uniquement le lien interne déjà validé par le serveur et PostgreSQL.
     if (lien) window.location.assign(lien);
+    } catch {
+      // Garder le message visible et non lu si le serveur refuse la lecture.
+      toast.error('Lecture de la notification impossible. Réessayez.');
+    }
   }
 
   // Marquer toutes les notifications affichées comme lues en une seule action.
   async function toutMarquerLu() {
+    try {
     // Appeler la fonction serveur protégée qui applique le même ciblage que la cloche.
     await marquerToutes();
     // Répercuter la lecture groupée sur tous les écrans ouverts.
     await client.invalidateQueries({ queryKey: ['notifications-mes'] });
+    } catch {
+      // Préserver le compteur existant en cas d’échec de l’écriture.
+      toast.error('Lecture groupée impossible. Réessayez.');
+    }
   }
 
   // Rendre la cloche et sa fenêtre contextuelle accessibles au clavier et aux lecteurs d’écran.
@@ -65,7 +77,7 @@ export function NotificationsBell() {
         <Button variant="ghost" size="sm" disabled={nonLues === 0} onClick={toutMarquerLu}><CheckCheck className="size-4" />Tout lire</Button>
       </div>
       <div className="max-h-96 overflow-y-auto">
-        {notifications.isPending ? <p className="p-5 text-sm text-muted-foreground">Chargement des notifications…</p> : notifications.error ? <div className="p-5"><p role="alert" className="text-sm text-destructive">Notifications indisponibles.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => notifications.refetch()}>Réessayer</Button></div> : notifications.data.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Aucune notification pour le moment.</p> : notifications.data.slice(0, 8).map(notification => <button key={notification.id} type="button" onClick={() => ouvrirNotification(notification.id, notification.lien)} className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-muted ${notification.lu_le ? '' : 'bg-primary/5'}`}>
+        {notifications.isPending ? <p className="p-5 text-sm text-muted-foreground">Chargement des notifications…</p> : notifications.error ? <div className="p-5"><p role="alert" className="text-sm text-destructive">Notifications indisponibles.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => notifications.refetch()}>Réessayer</Button></div> : notifications.data.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Aucune notification pour le moment.</p> : notifications.data.slice(0, 8).map(notification => <Button key={notification.id} type="button" variant="ghost" onClick={() => ouvrirNotification(notification.id, notification.lien)} className={`flex h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-none border-b border-border px-4 py-3 text-left last:border-0 hover:bg-muted ${notification.lu_le ? '' : 'bg-primary/5'}`}>
           <span className={`mt-2 size-2 shrink-0 rounded-full ${notification.lu_le ? 'bg-transparent' : 'bg-secondary'}`} aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{notification.titre}</span>
@@ -73,7 +85,7 @@ export function NotificationsBell() {
             <span className="mt-1 block text-xs text-muted-foreground">{formaterDateNotification(notification.created_at)}</span>
           </span>
           {notification.lien && <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
-        </button>)}
+        </Button>)}
       </div>
       <div className="border-t border-border p-2">
         <Button variant="ghost" className="w-full" asChild><Link to="/notifications">Voir toutes mes notifications</Link></Button>

@@ -23,3 +23,4 @@
 - SSI evidence lives in a private bucket with authenticated RLS and short-lived signed links; campaign limits and Ramadan-to-Eid provenance are enforced by database triggers to prevent client bypasses.
 - Public SSI intake uses same-origin multipart POST with an HttpOnly double-submit token, persistent rate limiting, bounded file validation, and a service-role-only RPC that rechecks campaign dates; responses never return dossier fields or evidence URLs.
 - Public media signing must verify every requested path against anonymous RLS-visible, non-deleted publications before loading the privileged signer; direct storage access remains owner/editor-scoped so draft images cannot be downloaded by visitors.
+- Internal notifications use PostgreSQL event triggers, admin-managed alert templates, role/capability-scoped RLS and per-user read rows; personal inboxes never inherit the administrator's management visibility, and SSI alerts recheck current habilitation.

@@ -127,6 +127,20 @@
       "when": 1796717292956,
       "tag": "0017_corriger_destinataires_notifications_ssi",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796804259465,
+      "tag": "0018_notifications_regles_administrables",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796804353421,
+      "tag": "0019_notifications_validation_destinataires",
+      "breakpoints": true
     }
   ]
 }

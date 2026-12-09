@@ -1,13 +1,15 @@
 import { Link, useRouterState, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { LayoutDashboard, Users, Wallet, HeartHandshake, FileText, ShieldCheck, Settings, LogOut, ExternalLink, X } from 'lucide-react';
+import { LayoutDashboard, Users, Wallet, HeartHandshake, FileText, ShieldCheck, Settings, LogOut, ExternalLink, X, Bell } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { ROLE_LABELS } from '@/lib/admin-access';
 import { privateNavigationOptions } from '@/lib/site-settings-query';
 import logo from '@/assets/logo-adeel.jpeg.asset.json';
 import { Button } from '@/components/ui/button';
+// Afficher les notifications personnelles dans la barre commune des espaces privés.
+import { NotificationsBell } from '@/components/notifications-bell';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 
 function PrivateSidebar() {
@@ -21,6 +23,8 @@ function PrivateSidebar() {
   const a = nav.data?.access;
   const items = [
     { to: '/tableau-de-bord', label: 'Mon espace', icon: LayoutDashboard, visible: true },
+    // Chaque compte connecté possède une page personnelle, sans accès aux messages des autres.
+    { to: '/notifications', label: 'Notifications', icon: Bell, visible: true },
     { to: '/unites', label: 'Unités scoutes', icon: Users, visible: a?.units },
     { to: '/tresorerie', label: 'Trésorerie', icon: Wallet, visible: a?.finances },
     { to: '/ssi', label: 'SSI - ADEEL', icon: HeartHandshake, visible: a?.ssi },
@@ -62,7 +66,7 @@ export function PrivateShell({ children }: { children: ReactNode }) {
   const privateRoute = useRouterState({ select: s => s.matches.some(m => m.routeId === '/_authenticated') });
   if (!privateRoute) return children;
   return <SidebarProvider><PrivateSidebar /><div className="min-w-0 flex-1">
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card px-4"><SidebarTrigger aria-label="Ouvrir ou replier le menu" title="Ouvrir ou replier le menu" /><span className="text-sm font-semibold text-secondary">Espace membres</span></header>
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card px-4"><SidebarTrigger aria-label="Ouvrir ou replier le menu" title="Ouvrir ou replier le menu" /><span className="text-sm font-semibold text-secondary">Espace membres</span><NotificationsBell /></header>
     {children}
   </div></SidebarProvider>;
 }

@@ -35,7 +35,7 @@ function decrireCiblage(notification: NotificationAdmin): string {
   // Transformer les rôles techniques en libellés compréhensibles.
   const cibles: string[] = notification.roles_cibles.map(role => ROLE_LABELS[role]);
   // Ajouter une mention générique pour les alertes SSI individuelles.
-  if (notification.ciblage_individuel) cibles.push('Responsables SSI habilités');
+  if (notification.ciblage_individuel) cibles.push('Destinataires autorisés de cet événement');
   // Fournir un texte de secours pour les anciennes notifications individuelles.
   return cibles.join(', ') || 'Destinataires individuels habilités';
 }

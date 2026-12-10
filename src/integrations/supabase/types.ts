@@ -275,6 +275,7 @@ export type Database = {
           roles_cibles: Database["public"]["Enums"]["app_role"][]
           titre: string
           tous: boolean
+          unit_code: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -291,6 +292,7 @@ export type Database = {
           roles_cibles?: Database["public"]["Enums"]["app_role"][]
           titre: string
           tous?: boolean
+          unit_code?: string | null
           updated_at?: string
         }
         Update: {
@@ -306,6 +308,7 @@ export type Database = {
           roles_cibles?: Database["public"]["Enums"]["app_role"][]
           titre?: string
           tous?: boolean
+          unit_code?: string | null
           updated_at?: string
         }
         Relationships: [

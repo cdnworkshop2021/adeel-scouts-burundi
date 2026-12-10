@@ -35,7 +35,7 @@ export const notificationFormSchema = z.object({
 // Valider les réglages des événements sans permettre de divulgation financière vers un rôle non autorisé.
 export const notificationRegleSchema = z.object({
   // Les codes identifient les deux événements existants et ne constituent pas des paramètres de présentation.
-  code: z.enum(['depense', 'ssi']),
+  code: z.enum(['depense', 'ssi', 'activite', 'role']),
   // Permettre de suspendre un événement sans retirer le module des espaces privés.
   actif: z.boolean(),
   // Permettre de modifier chaque texte généré depuis l’interface.
@@ -47,7 +47,7 @@ export const notificationRegleSchema = z.object({
   roles_cibles: z.array(z.enum(ACCOUNT_ROLES)),
 }).superRefine((regle, contexte) => {
   // Le ciblage SSI provient toujours des habilitations protégées, jamais de ces cases.
-  const valide = regle.code === 'ssi' ? regle.roles_cibles.length === 0 : regle.roles_cibles.length > 0 && regle.roles_cibles.every(role => ['admin', 'chef_groupe', 'maitre', 'cde', 'tresorier'].includes(role));
+  const valide = regle.code !== 'depense' ? regle.roles_cibles.length === 0 : regle.roles_cibles.length > 0 && regle.roles_cibles.every(role => ['admin', 'chef_groupe', 'maitre', 'cde', 'tresorier'].includes(role));
   // Refuser les réglages qui augmenteraient les droits d’un responsable d’unité.
   if (!valide) contexte.addIssue({ code: z.ZodIssueCode.custom, path: ['roles_cibles'], message: 'Destinataires incompatibles avec les droits de cet espace.' });
 });

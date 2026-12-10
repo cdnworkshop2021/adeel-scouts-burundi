@@ -117,14 +117,14 @@ function NotificationsPage() {
         {notifications.isPending ? <p className="mt-6 text-muted-foreground">Chargement des notifications…</p> : notifications.error ? <div className="mt-6 rounded-lg border border-border bg-card p-5"><p role="alert" className="text-destructive">Notifications indisponibles.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => notifications.refetch()}>Réessayer</Button></div> : <div className="mt-5 space-y-3">
           {liste.map(notification => <article key={notification.id} className={`rounded-lg border p-5 ${notification.lu_le ? 'border-border bg-card' : 'border-secondary bg-primary/5'}`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 w-full sm:w-auto sm:flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   {!notification.lu_le && <Circle className="size-3 fill-secondary text-secondary" aria-label="Non lue" />}
                   <h3 className="font-display text-lg font-bold">{notification.titre}</h3>
                   {notification.priorite === 'importante' && <Badge variant="secondary">Importante</Badge>}
                   <Badge variant="outline">{notification.categorie}</Badge>
                 </div>
-                <p className="mt-2 whitespace-pre-line text-sm">{notification.message}</p>
+                <p className="mt-2 whitespace-pre-line break-words text-sm">{notification.message}</p>
                 <p className="mt-2 text-xs text-muted-foreground">{formaterDateNotification(notification.created_at)} · {notification.lu_le ? `Lu le ${formaterDateNotification(notification.lu_le)}` : 'Non lue'}</p>
               </div>
               <div className="flex flex-wrap gap-2">

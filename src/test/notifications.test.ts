@@ -71,4 +71,12 @@ describe('Notifications internes ADEEL', () => {
     expect(notificationRegleSchema.safeParse({ code: 'ssi', actif: true, titre: 'SSI', message: 'À vérifier', priorite: 'importante', roles_cibles: ['maitre'] }).success).toBe(false);
     expect(notificationRegleSchema.safeParse({ code: 'ssi', actif: true, titre: 'SSI', message: 'À vérifier', priorite: 'importante', roles_cibles: [] }).success).toBe(true);
   });
+
+  // Conserver les deux événements supplémentaires choisis par l’administration.
+  it('accepte les événements d’activités et de changements de rôles sans ciblage global', () => {
+    for (const code of ['activite', 'role']) {
+      expect(notificationRegleSchema.safeParse({ code, actif: true, titre: 'Événement', message: 'À consulter', priorite: 'normale', roles_cibles: [] }).success).toBe(true);
+      expect(notificationRegleSchema.safeParse({ code, actif: true, titre: 'Événement', message: 'À consulter', priorite: 'normale', roles_cibles: ['responsable_unite'] }).success).toBe(false);
+    }
+  });
 });
